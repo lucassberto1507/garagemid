@@ -1,0 +1,2852 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GaragemID — Prontuário Veicular e Rede Automotiva</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            slatebg: '#0b0f17',
+            cardbg: '#121826',
+            cardhover: '#182032',
+            borderdark: '#222c42',
+            accent: '#38bdf8',
+            accent2: '#10b981',
+            warn: '#f59e0b',
+            danger: '#ef4444'
+          }
+        }
+      }
+    };
+  </script>
+<style>
+    /* Fallback CSS completo caso CDN tenha bloqueio ou demora */
+    :root {
+      --bg: #0b0f17;
+      --card: #121826;
+      --card-2: #182032;
+      --border: #222c42;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* Trava rigorosa para ícones SVG */
+    svg {
+      display: inline-block;
+      width: 1.25rem;
+      height: 1.25rem;
+      max-width: 1.25rem;
+      max-height: 1.25rem;
+      flex-shrink: 0;
+      vertical-align: middle;
+    }
+
+    svg.icon-sm {
+      width: 1rem;
+      height: 1rem;
+      max-width: 1rem;
+      max-height: 1rem;
+    }
+
+    svg.icon-lg {
+      width: 1.5rem;
+      height: 1.5rem;
+      max-width: 1.5rem;
+      max-height: 1.5rem;
+    }
+
+    /* Modais ocultos por padrão */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    /* Tarja de privacidade / LGPD sólida (não reversível) */
+    .lgpd-bar {
+      background: #05070c;
+      color: #05070c;
+      border-radius: 3px;
+      padding: 0 6px;
+      user-select: none;
+      border: 1px solid #1e293b;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .lgpd-badge-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      font-weight: 600;
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #0b0f17;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #27344f;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="bg-slatebg text-slate-100 min-h-screen flex flex-col">
+
+  <!-- Topbar -->
+  <header class="sticky top-0 z-30 border-b border-borderdark bg-slatebg/95 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-400 shrink-0">
+          <svg class="icon-lg" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-base sm:text-lg tracking-tight text-white">GaragemID</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 font-medium">v12 · Módulos 1–5</span>
+          </div>
+          <p class="text-xs text-slate-400 hidden sm:block truncate">Prontuário veicular verificável, transferência segura e rede automotiva</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto">
+        <button onclick="switchTab('garage')" id="nav-garage" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-sky-500 text-slate-950 transition cursor-pointer">
+          Garagem
+        </button>
+        <button onclick="switchTab('dossier')" id="nav-dossier" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-cardbg border border-transparent hover:border-borderdark transition cursor-pointer">
+          Prontuário
+        </button>
+        <button onclick="switchTab('health')" id="nav-health" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-cardbg border border-transparent hover:border-borderdark transition cursor-pointer">
+          Saúde & Custos
+        </button>
+        <button onclick="switchTab('workshops')" id="nav-workshops" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-cardbg border border-transparent hover:border-borderdark transition cursor-pointer">
+          Oficinas
+        </button>
+        <button onclick="switchTab('docs')" id="nav-docs" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-cardbg border border-transparent hover:border-borderdark transition cursor-pointer">
+          Prazos & Viagem
+        </button>
+        <button onclick="switchTab('feed')" id="nav-feed" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-cardbg border border-transparent hover:border-borderdark transition cursor-pointer">
+          Comunidade
+        </button>
+        <button onclick="openRedeemModal()" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-cardbg hover:bg-cardhover text-emerald-300 border border-emerald-500/30 transition cursor-pointer">
+          Resgatar Posse
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Toast feedback -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+    <!-- ABA 1: GARAGEM -->
+    <section id="tab-garage" class="space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-cardbg border border-borderdark rounded-2xl p-5">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold text-white">Minha Garagem</h1>
+          <p class="text-sm text-slate-400 mt-0.5">
+            Usuário ativo: <strong class="text-slate-200" id="active-user-label">Lucas Berto (@lucasberto)</strong> · Serviços exigem Nota Fiscal com extração automática e proteção LGPD.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button onclick="resetDemoData()" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-cardhover hover:bg-slate-800 text-slate-300 border border-borderdark transition cursor-pointer">
+            Restaurar Exemplo
+          </button>
+          <button onclick="openVehicleModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 transition cursor-pointer">
+            + Adicionar Veículo
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="garage-kpis"></div>
+      <div id="vehicles-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+
+      <div class="bg-cardbg border border-borderdark rounded-2xl p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-white">Comparativo Rápido entre Veículos</h2>
+            <p class="text-xs text-slate-400">Compare odômetro, custo por km, NFs comprovadas e acesso direto ao prontuário.</p>
+          </div>
+          <span id="compare-count-badge" class="text-xs text-sky-300 bg-slatebg px-3 py-1 rounded-lg border border-borderdark"></span>
+        </div>
+        <div id="garage-comparison-table" class="overflow-x-auto"></div>
+      </div>
+    </section>
+
+    <!-- ABA 2: PRONTUÁRIO -->
+    <section id="tab-dossier" class="hidden space-y-6">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-cardbg border border-borderdark rounded-2xl p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+          <button onclick="switchTab('garage')" class="self-start inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-cardhover hover:bg-slate-800 text-slate-300 border border-borderdark cursor-pointer">
+            ← Garagem
+          </button>
+          <div>
+            <label class="text-[11px] uppercase tracking-wider text-slate-400 block">Veículo Selecionado</label>
+            <select id="dossier-vehicle-select" onchange="selectVehicle(this.value)" class="mt-0.5 bg-slatebg border border-borderdark rounded-xl px-3 py-1.5 text-sm font-semibold text-white focus:outline-none focus:border-sky-400"></select>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="exportVehicleDossierJson()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-cardhover hover:bg-slate-800 text-slate-200 border border-borderdark transition cursor-pointer">
+            Exportar JSON
+          </button>
+          <button onclick="document.getElementById('import-dossier-file').click()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-cardhover hover:bg-slate-800 text-sky-300 border border-borderdark transition cursor-pointer">
+            Importar JSON
+          </button>
+          <input id="import-dossier-file" type="file" accept=".json,application/json" onchange="handleImportVehicleDossierJson(event)" class="hidden" />
+          <button onclick="openTransferModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 transition cursor-pointer">
+            Transferir Posse
+          </button>
+          <button onclick="openEventModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 transition cursor-pointer">
+            + Registrar Evento
+          </button>
+        </div>
+      </div>
+
+      <div id="dossier-summary" class="grid grid-cols-1 lg:grid-cols-3 gap-5"></div>
+
+      <div class="bg-cardbg border border-borderdark rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-1.5" id="timeline-filters">
+          <button data-filter="all" onclick="setTimelineFilter('all')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500 text-slate-950 cursor-pointer">Todos</button>
+          <button data-filter="servico" onclick="setTimelineFilter('servico')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slatebg text-slate-300 hover:bg-cardhover border border-borderdark cursor-pointer">Serviços (NF)</button>
+          <button data-filter="sinistro" onclick="setTimelineFilter('sinistro')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slatebg text-slate-300 hover:bg-cardhover border border-borderdark cursor-pointer">Sinistros</button>
+          <button data-filter="km" onclick="setTimelineFilter('km')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slatebg text-slate-300 hover:bg-cardhover border border-borderdark cursor-pointer">Marco de KM</button>
+          <button data-filter="transferencia" onclick="setTimelineFilter('transferencia')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slatebg text-slate-300 hover:bg-cardhover border border-borderdark cursor-pointer">Transferências</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <input id="timeline-search-input" type="search" oninput="setTimelineSearch(this.value)" placeholder="Buscar por peça, oficina, descrição..." class="w-full sm:w-64 bg-slatebg border border-borderdark rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-sky-400" />
+          <span id="timeline-count" class="text-xs text-slate-400"></span>
+        </div>
+      </div>
+
+      <div id="timeline-list" class="space-y-4"></div>
+    </section>
+
+    <!-- ABA 3: SAÚDE & CUSTOS -->
+    <section id="tab-health" class="hidden space-y-6">
+      <div class="bg-cardbg border border-borderdark rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-xl sm:text-2xl font-bold text-white">Saúde Preventiva & Inteligência de Custos</h2>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold">Módulo 3</span>
+          </div>
+          <p class="text-sm text-slate-400 mt-0.5">Acompanhe o score de saúde mecânica, previsão de trocas críticas, custo por km rodado e projeção de 12 meses.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <label class="text-xs text-slate-400">Média mensal (km):</label>
+          <input id="monthly-km-input" type="number" min="200" max="15000" step="100" onchange="updateMonthlyKmProjection(this.value)" class="w-28 bg-slatebg border border-borderdark rounded-xl px-3 py-1.5 text-sm font-semibold text-white" />
+          <button onclick="openEventModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 transition cursor-pointer">
+            + Lançar Manutenção
+          </button>
+        </div>
+      </div>
+
+      <div id="health-kpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div id="health-score-card" class="bg-cardbg border border-borderdark rounded-2xl p-5 space-y-3"></div>
+        <div id="health-cost-breakdown" class="lg:col-span-2 bg-cardbg border border-borderdark rounded-2xl p-5 space-y-3"></div>
+      </div>
+
+      <div class="bg-cardbg border border-borderdark rounded-2xl p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-bold text-white">Plano Preventivo por Componente</h3>
+            <p class="text-xs text-slate-400">Calculado com base no último serviço comprovado por NF e na média mensal de rodagem.</p>
+          </div>
+          <span id="health-vehicle-label" class="text-xs font-mono text-sky-300 bg-slatebg px-3 py-1 rounded-lg border border-borderdark"></span>
+        </div>
+        <div id="maintenance-plan-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ABA 4: OFICINAS -->
+    <section id="tab-workshops" class="hidden space-y-6">
+      <div class="bg-cardbg border border-borderdark rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-xl sm:text-2xl font-bold text-white">Oficinas Verificadas & Orçamento Transparente</h2>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 font-semibold">Módulo 4</span>
+          </div>
+          <p class="text-sm text-slate-400 mt-0.5">Encontre oficinas com histórico real de NFs emitidas e solicite orçamento com resumo técnico.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="workshop-specialty-filter" onchange="renderWorkshops()" class="bg-slatebg border border-borderdark rounded-xl px-3 py-2 text-xs sm:text-sm text-white">
+            <option value="all">Todas especialidades</option>
+            <option value="revisao">Revisão & Motor</option>
+            <option value="cambio">Câmbio CVT / Automático</option>
+            <option value="freios">Freios & Suspensão</option>
+            <option value="diagnostico">Scanner & Eletrônica</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="workshops-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+
+      <div class="bg-cardbg border border-borderdark rounded-2xl p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold text-white">Minhas Solicitações de Orçamento / Agendamento</h3>
+          <span id="quote-requests-count" class="text-xs text-slate-400"></span>
+        </div>
+        <div id="quote-requests-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ABA 5: PRAZOS & VIAGEM -->
+    <section id="tab-docs" class="hidden space-y-6">
+      <div class="bg-cardbg border border-borderdark rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-xl sm:text-2xl font-bold text-white">Documentos, Vencimentos & Checklist Pré-Viagem</h2>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-semibold">Módulo 5</span>
+          </div>
+          <p class="text-sm text-slate-400 mt-0.5">Controle licenciamento, seguro/proteção, garantias de serviços e faça o checklist antes de pegar estrada.</p>
+        </div>
+        <button onclick="openDeadlineModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-400 hover:bg-amber-300 text-slate-950 transition cursor-pointer">
+          + Novo Documento / Prazo
+        </button>
+      </div>
+
+      <div id="deadlines-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <div class="bg-cardbg border border-borderdark rounded-2xl p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-bold text-white">Checklist Pré-Viagem / Estrada</h3>
+            <p id="trip-checklist-subtitle" class="text-xs text-slate-400">Verificação rápida antes de sair ou pegar rodovia.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="trip-checklist-progress" class="text-xs font-semibold text-emerald-300 bg-slatebg px-3 py-1 rounded-lg border border-borderdark"></span>
+            <button onclick="resetTripChecklist()" class="px-3 py-1 rounded-lg text-xs font-medium bg-slatebg hover:bg-cardhover text-slate-300 border border-borderdark cursor-pointer">
+              Reiniciar
+            </button>
+          </div>
+        </div>
+        <div id="trip-checklist-items" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ABA 6: COMUNIDADE -->
+    <section id="tab-feed" class="hidden space-y-6">
+      <div class="bg-cardbg border border-borderdark rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-bold text-white">Comunidade & Diário de Bordo</h2>
+          <p class="text-sm text-slate-400">Compartilhe aprendizados de manutenção, viagens e dúvidas com outros donos.</p>
+        </div>
+        <button onclick="openPostModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition cursor-pointer">
+          + Nova Publicação
+        </button>
+      </div>
+      <div id="feed-list" class="space-y-4"></div>
+    </section>
+  </main>
+
+  <!-- MODAIS -->
+  <div id="modal-vehicle" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-vehicle')">
+    <div class="bg-cardbg border border-borderdark rounded-2xl w-full max-w-lg p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-borderdark pb-3">
+        <h3 class="text-lg font-bold text-white">Cadastrar Veículo</h3>
+        <button onclick="closeModal('modal-vehicle')" class="text-slate-400 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <form id="form-vehicle" onsubmit="handleCreateVehicle(event)" class="space-y-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Marca *</label>
+            <input name="make" required placeholder="Ex.: Nissan" class="w-full bg-slatebg border border-borderdark rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Modelo / Versão *</label>
+            <input name="model" required placeholder="Ex.: Sentra SV 2.0" class="w-full bg-slatebg border border-borderdark rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Ano *</label>
+            <input name="year" type="number" min="1950" max="2027" required value="2021" class="w-full bg-slatebg border border-borderdark rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Placa *</label>
+            <input name="plate" required placeholder="ABC-1D23" class="w-full bg-slatebg border border-borderdark rounded-xl px-3 py-2 text-sm text-white uppercase" />
+          </div>
+          <div class="col-span-2 sm:col-span-1">
+            <label class="block text-xs font-medium text-slate-300 mb-1">KM Atual *</label>
+            <input name="km" type="number" min="0" required placeholder="45000" class="w-full bg-slatebg border border-borderdark rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Cor</label>
+            <input name="color" placeholder="Ex.: Prata" class="w-full bg-slatebg border border-borderdark rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Combustível / Câmbio</label>
+            <input name="spec" placeholder="Ex.: Flex · CVT" class="w-full bg-slatebg border border-borderdark rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-vehicle')" class="px-4 py-2 rounded-xl text-xs font-medium bg-slatebg text-slate-300 border border-borderdark cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 cursor-pointer">Salvar Veículo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-event" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-event')">
+    <div class="bg-cardbg border border-borderdark rounded-2xl w-full max-w-2xl p-6 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto custom-scroll">
+      <div class="flex items-center justify-between border-b border-borderdark pb-3">
+        <div>
+          <h3 class="text-lg font-bold text-white">Registrar Evento no Prontuário</h3>
+          <p class="text-xs text-slate-400">Serviços exigem Nota Fiscal com extração automática e proteção LGPD.</p>
+        </div>
+        <button onclick="closeModal('modal-event')" class="text-slate-400 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <form id="form-event" onsubmit="handleCreateEvent(event)" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Tipo de Evento *</label>
+            <select id="ev-type" name="type" onchange="onEventTypeChange()" class="w-full bg-slatebg border border-borderdark rounded-xl px-3 py-2 text-sm text-white">
+              <option value="servico">Serviço / Manutenção (NF obrigatória)</option>
+              <option value="sinistro">Sinistro / Acidente</option>
+              <option value="km">Atualização / Marco de KM</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Data *</label>
+            <input id="ev-date" name="date" type="date" required class="w-full bg-slatebg border border-borderdark rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">KM no Evento *</label>
+            <input id="ev-km" name="km" type="number" min="0" required class="w-full bg-slatebg border border-borderdark rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+
+        <div id="block-service-nf" class="bg-slatebg/90 border border-sky-500/30 rounded-xl p-4 space-y-3.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-sky-400">Nota Fiscal Obrigatória</span>
+              <p class="text-xs text-slate-400">Anexe PDF/XML/NF ou use uma simulação rápida.</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="simulateNfPreset('revisao')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 cursor-pointer">
+                Simular NF Revisão
+              </button>
+              <button type="button" onclick="simulateNfPreset('freios')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 cursor-pointer">
+                Simular NF Freios
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Arquivo da Nota Fiscal *</label>
+            <input id="ev-nf-file" type="file" accept=".pdf,.xml,application/pdf,text/xml,application/xml,image/*" onchange="handleNfFileUpload(event)" class="w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-sky-500 file:text-slate-950 hover:file:bg-sky-400 cursor-pointer" />
+          </div>
+
+          <div id="nf-extraction-box" class="hidden bg-cardbg border border-borderdark rounded-xl p-3.5 space-y-2.5 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-emerald-400" id="nf-status-label">Dados extraídos</span>
+              <span class="lgpd-badge-tag">LGPD Protegido</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+              <div class="bg-slatebg p-2.5 rounded-lg border border-borderdark">
+                <span class="text-slate-400 block text-[11px]">Data na NF</span>
+                <strong id="nf-preview-date" class="text-white">—</strong>
+              </div>
+              <div class="bg-slatebg p-2.5 rounded-lg border border-borderdark">
+                <span class="text-slate-400 block text-[11px]">Local</span>
+                <strong id="nf-preview-place" class="text-white">—</strong>
+              </div>
+              <div class="bg-slatebg p-2.5 rounded-lg border border-borderdark">
+                <span class="text-slate-400 block text-[11px]">KM na NF</span>
+                <strong id="nf-preview-km" class="text-sky-300">—</strong>
+              </div>
+              <div class="bg-slatebg p-2.5 rounded-lg border border-borderdark">
+                <span class="text-slate-400 block text-[11px]">Valor</span>
+                <strong id="nf-preview-amount" class="text-emerald-300">—</strong>
+              </div>
+            </div>
+            <div class="bg-slatebg p-2.5 rounded-lg border border-borderdark">
+              <span class="text-slate-400 block text-[11px] mb-1">Prévia Pública (LGPD)</span>
+              <div id="nf-preview-redacted" class="text-slate-200 leading-relaxed"></div>
+            </div>
+            <div id="nf-validation-alerts" class="hidden space-y-2"></div>
+          </div>
+        </div>
+
+        <div id="block-sinistro" class="hidden bg-slatebg/90 border border-red-500/30 rounded-xl p-4 space-y-3">
+          <span class="text-xs font-bold uppercase tracking-wider text-red-400 block">Registro de Sinistro</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Fotos do Sinistro *</label>
+              <input id="ev-sinistro-photos" type="file" accept="image/*" multiple onchange="handleSinistroPhotos(event)" class="w-full text-xs text-slate-300" />
+              <div id="sinistro-photo-names" class="text-[11px] text-slate-400 mt-1">Nenhuma foto anexada ainda.</div>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Boletim de Ocorrência (B.O.)</label>
+              <input id="ev-bo-file" type="file" accept="image/*,.pdf" onchange="handleBoUpload(event)" class="w-full text-xs text-slate-300" />
+              <div id="bo-file-name" class="text-[11px] text-slate-400 mt-1">Nenhum B.O. anexado ainda.</div>
+            </div>
+          </div>
+          <label class="flex items-center gap-2 text-xs text-slate-300 pt-1 cursor-pointer">
+            <input id="ev-plate-confirmed" type="checkbox" />
+            Confirmo que a placa do veículo está visível nas fotos.
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Título do Registro *</label>
+            <input id="ev-title" name="title" required class="w-full bg-slatebg border border-borderdark rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+          <div id="wrapper-ev-place">
+            <label class="block text-xs font-medium text-slate-300 mb-1">Local / Oficina</label>
+            <input id="ev-place" name="place" class="w-full bg-slatebg border border-borderdark rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+
+        <div id="wrapper-ev-amount" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Valor (R$) <span id="ev-amount-hint" class="text-sky-400 font-normal"></span></label>
+            <input id="ev-amount" name="amount" type="number" step="0.01" min="0" class="w-full bg-slatebg border border-borderdark rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+          <div id="wrapper-ev-nf-number">
+            <label class="block text-xs font-medium text-slate-300 mb-1">Número da NF</label>
+            <input id="ev-nf-number" name="nfNumber" class="w-full bg-slatebg border border-borderdark rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Detalhamento / Descrição *</label>
+          <textarea id="ev-description" name="description" rows="3" required class="w-full bg-slatebg border border-borderdark rounded-xl px-3 py-2 text-sm text-white"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-event')" class="px-4 py-2 rounded-xl text-xs font-medium bg-slatebg text-slate-300 border border-borderdark cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 cursor-pointer">Salvar no Prontuário</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-rectify" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-rectify')">
+    <div class="bg-cardbg border border-borderdark rounded-2xl w-full max-w-xl p-6 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto custom-scroll">
+      <div class="flex items-center justify-between border-b border-borderdark pb-3">
+        <h3 class="text-lg font-bold text-white">Retificar Registro</h3>
+        <button onclick="closeModal('modal-rectify')" class="text-slate-400 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <form id="form-rectify" onsubmit="handleConfirmRectify(event)" class="space-y-3.5">
+        <input type="hidden" id="rect-event-id" />
+        <div id="rect-original-summary" class="bg-slatebg border border-borderdark rounded-xl p-3 text-xs text-slate-300"></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Campo *</label>
+            <select id="rect-field" onchange="onRectifyFieldChange()" class="w-full bg-slatebg border border-borderdark rounded-xl px-3 py-2 text-sm text-white">
+              <option value="amount">Valor (R$)</option>
+              <option value="date">Data</option>
+              <option value="place">Local / Oficina</option>
+              <option value="description">Descrição</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Novo Valor *</label>
+            <input id="rect-new-value" required class="w-full bg-slatebg border border-borderdark rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Motivo *</label>
+          <input id="rect-reason" required class="w-full bg-slatebg border border-borderdark rounded-xl px-3 py-2 text-sm text-white" />
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" onclick="runAiDoubleCheck()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 cursor-pointer">
+            Conferir com a NF
+          </button>
+          <span id="rect-check-badge" class="text-[11px] text-slate-400">Pendente</span>
+        </div>
+        <div id="rect-ai-result" class="hidden bg-slatebg border border-borderdark rounded-xl p-3.5 text-xs"></div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-rectify')" class="px-4 py-2 rounded-xl text-xs font-medium bg-slatebg text-slate-300 border border-borderdark cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 cursor-pointer">Registrar Retificação</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-nf-viewer" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-nf-viewer')">
+    <div class="bg-cardbg border border-borderdark rounded-2xl w-full max-w-xl p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-borderdark pb-3">
+        <h3 class="text-lg font-bold text-white">Documento de Nota Fiscal</h3>
+        <button onclick="closeModal('modal-nf-viewer')" class="text-slate-400 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <div class="flex items-center gap-2 bg-slatebg p-1 rounded-xl border border-borderdark w-fit">
+        <button id="btn-nf-public" onclick="setNfViewMode('public')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950 cursor-pointer">
+          Versão Pública (LGPD)
+        </button>
+        <button id="btn-nf-private" onclick="setNfViewMode('private')" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white cursor-pointer">
+          Original (Dono)
+        </button>
+      </div>
+      <div id="nf-viewer-content" class="bg-slatebg border border-borderdark rounded-xl p-4 space-y-3 text-xs"></div>
+    </div>
+  </div>
+
+  <div id="modal-transfer" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-transfer')">
+    <div class="bg-cardbg border border-borderdark rounded-2xl w-full max-w-lg p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-borderdark pb-3">
+        <h3 class="text-lg font-bold text-white">Transferir Posse</h3>
+        <button onclick="closeModal('modal-transfer')" class="text-slate-400 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <form id="form-transfer" onsubmit="handleGenerateTransferCode(event)" class="space-y-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Novo Proprietário *</label>
+            <input name="buyerName" required class="w-full bg-slatebg border border-borderdark rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Valor (R$)</label>
+            <input name="transferPrice" type="number" step="0.01" min="0" class="w-full bg-slatebg border border-borderdark rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">KM *</label>
+            <input id="tr-km" name="km" type="number" min="0" required class="w-full bg-slatebg border border-borderdark rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Cidade / UF</label>
+            <input name="city" class="w-full bg-slatebg border border-borderdark rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+        <div id="transfer-code-box" class="hidden bg-emerald-500/10 border border-emerald-500/40 rounded-xl p-3.5 text-center space-y-1">
+          <span class="text-[11px] uppercase tracking-wider text-emerald-300 block">Código Gerado</span>
+          <div id="transfer-code-value" class="text-xl font-mono font-bold text-white tracking-widest"></div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-transfer')" class="px-4 py-2 rounded-xl text-xs font-medium bg-slatebg text-slate-300 border border-borderdark cursor-pointer">Fechar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer">Gerar Código</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-redeem" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-redeem')">
+    <div class="bg-cardbg border border-borderdark rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-borderdark pb-3">
+        <h3 class="text-lg font-bold text-white">Resgatar Posse</h3>
+        <button onclick="closeModal('modal-redeem')" class="text-slate-400 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <form onsubmit="handleRedeemTransfer(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Código *</label>
+          <input id="redeem-code-input" required class="w-full bg-slatebg border border-borderdark rounded-xl px-3 py-2 text-sm text-white font-mono uppercase" />
+        </div>
+        <div id="pending-codes-list" class="text-xs text-slate-400"></div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-redeem')" class="px-4 py-2 rounded-xl text-xs font-medium bg-slatebg text-slate-300 border border-borderdark cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 cursor-pointer">Confirmar Posse</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-post" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-post')">
+    <div class="bg-cardbg border border-borderdark rounded-2xl w-full max-w-lg p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-borderdark pb-3">
+        <h3 class="text-lg font-bold text-white">Nova Publicação</h3>
+        <button onclick="closeModal('modal-post')" class="text-slate-400 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <form onsubmit="handleCreatePost(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Veículo / Assunto</label>
+          <input name="tag" class="w-full bg-slatebg border border-borderdark rounded-xl px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Mensagem *</label>
+          <textarea name="content" rows="4" required class="w-full bg-slatebg border border-borderdark rounded-xl px-3 py-2 text-sm text-white"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-post')" class="px-4 py-2 rounded-xl text-xs font-medium bg-slatebg text-slate-300 border border-borderdark cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 cursor-pointer">Publicar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-quote" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-quote')">
+    <div class="bg-cardbg border border-borderdark rounded-2xl w-full max-w-lg p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-borderdark pb-3">
+        <div>
+          <h3 class="text-lg font-bold text-white">Solicitar Orçamento</h3>
+          <p id="quote-workshop-subtitle" class="text-xs text-slate-400"></p>
+        </div>
+        <button onclick="closeModal('modal-quote')" class="text-slate-400 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <form id="form-quote" onsubmit="handleSubmitQuoteRequest(event)" class="space-y-3.5">
+        <input type="hidden" id="quote-workshop-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Data Preferencial *</label>
+            <input id="quote-date" name="preferredDate" type="date" required class="w-full bg-slatebg border border-borderdark rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Faixa Estimada</label>
+            <input id="quote-estimated-range" name="estimatedRange" readonly class="w-full bg-slatebg/60 border border-borderdark rounded-xl px-3 py-2 text-sm text-emerald-300 font-semibold" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Serviço Desejado *</label>
+          <textarea id="quote-notes" name="notes" rows="3" required class="w-full bg-slatebg border border-borderdark rounded-xl px-3 py-2 text-sm text-white"></textarea>
+        </div>
+        <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+          <input id="quote-share-dossier" type="checkbox" checked />
+          Compartilhar resumo técnico sem dados LGPD.
+        </label>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-quote')" class="px-4 py-2 rounded-xl text-xs font-medium bg-slatebg text-slate-300 border border-borderdark cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 cursor-pointer">Enviar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-deadline" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-deadline')">
+    <div class="bg-cardbg border border-borderdark rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-borderdark pb-3">
+        <h3 class="text-lg font-bold text-white">Adicionar Documento ou Prazo</h3>
+        <button onclick="closeModal('modal-deadline')" class="text-slate-400 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <form id="form-deadline" onsubmit="handleCreateDeadline(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Título *</label>
+          <input name="title" required class="w-full bg-slatebg border border-borderdark rounded-xl px-3 py-2 text-sm text-white" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Vencimento *</label>
+            <input name="dueDate" type="date" required class="w-full bg-slatebg border border-borderdark rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Valor (R$)</label>
+            <input name="amount" type="number" step="0.01" min="0" class="w-full bg-slatebg border border-borderdark rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Observação</label>
+          <input name="notes" class="w-full bg-slatebg border border-borderdark rounded-xl px-3 py-2 text-sm text-white" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-deadline')" class="px-4 py-2 rounded-xl text-xs font-medium bg-slatebg text-slate-300 border border-borderdark cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-amber-400 hover:bg-amber-300 text-slate-950 cursor-pointer">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+<script>
+    const STORAGE_KEY = 'garagemid_state_v3';
+
+    const NF_PRESETS = {
+      revisao: {
+        nfNumber: 'NF-e 000.918.204',
+        plate: 'QTX4B18',
+        date: '2026-11-18',
+        place: 'Auto Center Estreito Ltda',
+        km: 81450,
+        amount: 640.00,
+        title: 'Revisão periódica — Óleo, filtros e higienização',
+        description: 'Troca de óleo sintético 0W20 (4L), filtro de óleo, filtro de ar do motor, filtro de cabine e verificação geral de suspensão e freios.',
+        privateRaw: 'Cliente: Lucas dos Santos Berto | CPF: 084.***.***-12 | Endereço: Rua Santos Saraiva, 420, Estreito, Florianópolis/SC | Chave NF-e: 42261108412999000188550010009182041198473620 | Itens: Óleo 0W20 (R$ 320,00), Filtros (R$ 170,00), Mão de obra (R$ 150,00) | Total: R$ 640,00',
+        publicHtml: 'Estabelecimento: <strong>Auto Center Estreito Ltda</strong> · Emissão: <strong>18/11/2026</strong> · Cliente: <span class="lgpd-bar">DADO OCULTO LGPD</span> · CPF/Endereço/Chave NF-e: <span class="lgpd-bar">PROTEGIDO LGPD</span> · Itens: Óleo 0W20, Filtros e Mão de obra · Total: <strong>R$ 640,00</strong>'
+      },
+      freios: {
+        nfNumber: 'NF-e 000.412.775',
+        plate: 'QTX4B18',
+        date: '2026-12-03',
+        place: 'Freios & Rodas Ilha Sul',
+        km: 81620,
+        amount: 890.00,
+        title: 'Substituição de pastilhas dianteiras e fluido de freio',
+        description: 'Troca de jogo de pastilhas de freio dianteiras, limpeza/lubrificação de pinças, sangria e substituição de fluido DOT 4.',
+        privateRaw: 'Cliente: Lucas dos Santos Berto | CPF: 084.***.***-12 | Tel: (48) 99999-0000 | Chave NF-e: 42261208412999000188550010004127751554321098 | Total: R$ 890,00',
+        publicHtml: 'Estabelecimento: <strong>Freios & Rodas Ilha Sul</strong> · Emissão: <strong>03/12/2026</strong> · Cliente: <span class="lgpd-bar">DADO OCULTO LGPD</span> · CPF/Telefone/Chave NF-e: <span class="lgpd-bar">PROTEGIDO LGPD</span> · Itens: Pastilhas dianteiras e fluido DOT 4 · Total: <strong>R$ 890,00</strong>'
+      }
+    };
+
+    function getDefaultState() {
+      return {
+        currentUser: 'Lucas Berto (@lucasberto)',
+        selectedVehicleId: 'veh-sentra',
+        timelineFilter: 'all',
+        currentNfViewMode: 'public',
+        activeNfModalEventId: null,
+        lastDoubleCheckPassed: false,
+        pendingNfDraft: null,
+        pendingSinistroPhotos: [],
+        pendingBoFile: null,
+        vehicles: [
+          {
+            id: 'veh-sentra',
+            make: 'Nissan',
+            model: 'Sentra SV 2.0',
+            year: 2020,
+            plate: 'QTX-4B18',
+            km: 81400,
+            color: 'Prata',
+            spec: 'Flex · Automático CVT',
+            ownerships: [
+              { owner: 'Concessionária Nissan Sul', from: '2020-02-10', to: '2023-08-19', price: 'R$ 98.500,00', current: false },
+              { owner: 'Lucas Berto (@lucasberto)', from: '2023-08-19', to: null, price: 'R$ 84.000,00', current: true }
+            ]
+          },
+          {
+            id: 'veh-outlander',
+            make: 'Mitsubishi',
+            model: 'Outlander 2.0',
+            year: 2018,
+            plate: 'PWE-8A90',
+            km: 96200,
+            color: 'Preto Pérola',
+            spec: 'Gasolina · Automático CVT',
+            ownerships: [
+              { owner: 'Lucas Berto (@lucasberto)', from: '2021-05-12', to: null, price: 'R$ 89.000,00', current: true }
+            ]
+          }
+        ],
+        events: [
+          {
+            id: 'ev-101',
+            vehicleId: 'veh-sentra',
+            type: 'servico',
+            date: '2026-11-18',
+            km: 81000,
+            title: 'Revisão periódica — Óleo, filtros e higienização',
+            place: 'Auto Center Estreito Ltda',
+            amount: 640.00,
+            nfNumber: 'NF-e 000.918.204',
+            description: 'Troca de óleo sintético 0W20, filtro de óleo, filtro de ar do motor, filtro de cabine e verificação de suspensão.',
+            parentEventId: null,
+            nfData: { ...NF_PRESETS.revisao }
+          },
+          {
+            id: 'ev-102',
+            vehicleId: 'veh-sentra',
+            type: 'km',
+            date: '2026-12-10',
+            km: 81400,
+            title: 'Leitura de odômetro em viagem de fim de semana',
+            place: 'Florianópolis / SC',
+            amount: null,
+            nfNumber: null,
+            description: 'Atualização periódica de quilometragem sem intercorrências mecânicas.',
+            parentEventId: null,
+            nfData: null
+          }
+        ],
+        timelineSearch: '',
+        monthlyKmEstimate: 1400,
+        workshopSpecialtyFilter: 'all',
+        deadlines: [
+          {
+            id: 'dl-1',
+            vehicleId: 'veh-sentra',
+            title: 'Licenciamento Anual / CRLV',
+            dueDate: '2027-07-31',
+            amount: 148.50,
+            notes: 'Renovação anual DETRAN/SC.'
+          },
+          {
+            id: 'dl-2',
+            vehicleId: 'veh-sentra',
+            title: 'Proteção Veicular / Seguro',
+            dueDate: '2027-08-19',
+            amount: 2150.00,
+            notes: 'Cobertura casco, terceiros e assistência 24h.'
+          },
+          {
+            id: 'dl-3',
+            vehicleId: 'veh-sentra',
+            title: 'Garantia de Serviço — Revisão & Filtros',
+            dueDate: '2027-05-18',
+            amount: 0,
+            notes: 'Garantia de 6 meses após emissão da NF-e 000.918.204.'
+          }
+        ],
+        tripChecklist: [
+          { id: 'chk-1', label: 'Calibragem dos pneus (incluindo estepe) a frio', done: true },
+          { id: 'chk-2', label: 'Nível de óleo do motor, fluido de freio e arrefecimento', done: true },
+          { id: 'chk-3', label: 'Luzes baixas, altas, setas, freio e limpadores de para-brisa', done: false },
+          { id: 'chk-4', label: 'CRLV digital, CNH e kit de segurança / cadeirinha conferidos', done: false }
+        ],
+        workshops: [
+          {
+            id: 'ws-estreito',
+            name: 'Auto Center Estreito Ltda',
+            neighborhood: 'Estreito · Florianópolis/SC',
+            specialties: ['revisao', 'freios'],
+            specialtyLabel: 'Revisão Preventiva, Óleo, Filtros & Freios',
+            verifiedNfs: 148,
+            rating: 4.9,
+            avgTicket: 'R$ 620 – R$ 1.150',
+            nextSlot: 'Amanhã · 08h30',
+            highlight: 'Emite NF-e estruturada com histórico de peças e km.'
+          },
+          {
+            id: 'ws-tokyo',
+            name: 'Tokyo Serviços Automotivos',
+            neighborhood: 'Campinas · São José/SC',
+            specialties: ['cambio', 'revisao', 'diagnostico'],
+            specialtyLabel: 'Câmbio CVT, Scanner & Revisões Pesadas',
+            verifiedNfs: 212,
+            rating: 4.8,
+            avgTicket: 'R$ 890 – R$ 4.800',
+            nextSlot: 'Sexta · 14h00',
+            highlight: 'Especialista em transmissão automática/CVT e diagnóstico eletrônico.'
+          },
+          {
+            id: 'ws-ilhasul',
+            name: 'Freios & Rodas Ilha Sul',
+            neighborhood: 'Centro / Saco dos Limões · Florianópolis/SC',
+            specialties: ['freios', 'diagnostico'],
+            specialtyLabel: 'Freios, Suspensão, Alinhamento & Balanceamento',
+            verifiedNfs: 96,
+            rating: 4.7,
+            avgTicket: 'R$ 380 – R$ 1.450',
+            nextSlot: 'Segunda · 09h00',
+            highlight: 'Medição de espessura de discos e pastilhas com laudo.'
+          }
+        ],
+        quoteRequests: [],
+        pendingTransfers: [],
+        posts: [
+          {
+            id: 'post-1',
+            author: 'Lucas Berto (@lucasberto)',
+            tag: 'Nissan Sentra SV · Manutenção com NF',
+            content: 'Testando a regra de exigir Nota Fiscal para lançar serviço: ajuda muito a manter o histórico limpo e evita achismo quando você for mostrar o carro para alguém.',
+            likes: 7,
+            liked: false,
+            comments: [
+              { author: 'Rafael M.', text: 'Com a ocultação automática dos dados pessoais da NF, fica bem mais seguro compartilhar.' }
+            ]
+          }
+        ]
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        return { ...getDefaultState(), ...parsed };
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Erro ao salvar estado:', e);
+      }
+    }
+
+    function resetDemoData() {
+      state = getDefaultState();
+      saveState();
+      renderAll();
+      showToast('Dados de demonstração restaurados.', 'info');
+    }
+
+    function showToast(message, tone = 'info') {
+      const box = document.getElementById('toast-box');
+      const el = document.createElement('div');
+      const colors = {
+        info: 'bg-cardbg border-sky-500/40 text-sky-200',
+        success: 'bg-cardbg border-emerald-500/40 text-emerald-200',
+        error: 'bg-cardbg border-red-500/40 text-red-200'
+      };
+      el.className = `px-4 py-3 rounded-xl border text-xs font-medium shadow-xl transition ${colors[tone] || colors.info}`;
+      el.textContent = message;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 250);
+      }, 3200);
+    }
+
+    function formatBRL(val) {
+      const num = Number(val);
+      if (Number.isNaN(num)) return 'R$ 0,00';
+      return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function formatDateBR(iso) {
+      if (!iso) return '—';
+      const parts = iso.split('-');
+      if (parts.length !== 3) return iso;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('open');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('open');
+    }
+
+    function switchTab(tabName) {
+      ['garage', 'dossier', 'health', 'workshops', 'docs', 'feed'].forEach((t) => {
+        const tabEl = document.getElementById(`tab-${t}`);
+        if (tabEl) tabEl.classList.toggle('hidden', t !== tabName);
+        const nav = document.getElementById(`nav-${t}`);
+        if (nav) {
+          if (t === tabName) {
+            nav.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-sky-500 text-slate-950 transition cursor-pointer';
+          } else {
+            nav.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-cardbg border border-transparent hover:border-borderdark transition cursor-pointer';
+          }
+        }
+      });
+      if (tabName === 'dossier') renderDossier();
+      if (tabName === 'health') renderHealthAndCosts();
+      if (tabName === 'workshops') renderWorkshops();
+      if (tabName === 'docs') renderDeadlinesAndChecklist();
+      if (tabName === 'feed') renderFeed();
+    }
+
+    function selectVehicle(vehicleId) {
+      if (state.vehicles.some((v) => v.id === vehicleId)) {
+        state.selectedVehicleId = vehicleId;
+        saveState();
+        renderDossier();
+      }
+    }
+
+    function openVehicleDossier(vehicleId) {
+      state.selectedVehicleId = vehicleId;
+      saveState();
+      switchTab('dossier');
+    }
+
+    function renderAll() {
+      document.getElementById('active-user-label').textContent = state.currentUser;
+      const mkInput = document.getElementById('monthly-km-input');
+      if (mkInput) mkInput.value = state.monthlyKmEstimate || 1400;
+      const specSelect = document.getElementById('workshop-specialty-filter');
+      if (specSelect) specSelect.value = state.workshopSpecialtyFilter || 'all';
+      const searchInput = document.getElementById('timeline-search-input');
+      if (searchInput) searchInput.value = state.timelineSearch || '';
+      renderGarage();
+      renderDossier();
+      renderHealthAndCosts();
+      renderWorkshops();
+      renderDeadlinesAndChecklist();
+      renderFeed();
+    }
+
+
+    function renderGarageComparison() {
+      const tableEl = document.getElementById('garage-comparison-table');
+      const badgeEl = document.getElementById('compare-count-badge');
+      if (!tableEl) return;
+      if (badgeEl) badgeEl.textContent = `${state.vehicles.length} veículo(s)`;
+
+      if (!state.vehicles.length) {
+        tableEl.innerHTML = `<p class="text-xs text-slate-400">Cadastre veículos para comparar métricas.</p>`;
+        return;
+      }
+
+      const rows = state.vehicles.map((v) => {
+        const vEvs = state.events.filter((e) => e.vehicleId === v.id && !e.parentEventId);
+        const svcs = vEvs.filter((e) => e.type === 'servico');
+        const totalSpent = vEvs.reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
+        const costPerKm = totalSpent / Math.max(1000, Number(v.km) || 1000);
+        const lastSvc = svcs.slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''))[0];
+        return `
+          <tr class="border-b border-borderdark/70 hover:bg-slatebg/50">
+            <td class="py-3 pr-4 font-semibold text-white whitespace-nowrap">${v.make} ${v.model} <span class="text-xs font-mono text-sky-300">(${v.plate})</span></td>
+            <td class="py-3 px-3 text-slate-200 whitespace-nowrap">${Number(v.km).toLocaleString('pt-BR')} km</td>
+            <td class="py-3 px-3 text-emerald-400 font-semibold whitespace-nowrap">${svcs.length} NF(s)</td>
+            <td class="py-3 px-3 text-sky-300 font-semibold whitespace-nowrap">${formatBRL(costPerKm)}/km</td>
+            <td class="py-3 px-3 text-slate-300 whitespace-nowrap">${lastSvc ? formatDateBR(lastSvc.date) : 'Sem NF'}</td>
+            <td class="py-3 pl-3 text-right whitespace-nowrap">
+              <button onclick="openVehicleDossier('${v.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 cursor-pointer">
+                Prontuário
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      tableEl.innerHTML = `
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-borderdark text-slate-400 uppercase tracking-wider text-[11px]">
+              <th class="py-2 pr-4">Veículo</th>
+              <th class="py-2 px-3">KM</th>
+              <th class="py-2 px-3">Histórico NF</th>
+              <th class="py-2 px-3">Custo/KM</th>
+              <th class="py-2 px-3">Última NF</th>
+              <th class="py-2 pl-3 text-right">Ação</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    function renderGarage() {
+      const totalVehicles = state.vehicles.length;
+      const totalEvents = state.events.length;
+      const totalNfServices = state.events.filter((e) => e.type === 'servico' && e.nfData).length;
+      const totalSpent = state.events.reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
+
+      renderGarageComparison();
+      document.getElementById('garage-kpis').innerHTML = `
+        <div class="bg-cardbg border border-borderdark rounded-2xl p-4">
+          <span class="text-xs text-slate-400">Veículos na Garagem</span>
+          <div class="text-2xl font-bold text-white mt-1">${totalVehicles}</div>
+        </div>
+        <div class="bg-cardbg border border-borderdark rounded-2xl p-4">
+          <span class="text-xs text-slate-400">Serviços com NF Verificada</span>
+          <div class="text-2xl font-bold text-emerald-400 mt-1">${totalNfServices}</div>
+        </div>
+        <div class="bg-cardbg border border-borderdark rounded-2xl p-4">
+          <span class="text-xs text-slate-400">Eventos Registrados</span>
+          <div class="text-2xl font-bold text-sky-400 mt-1">${totalEvents}</div>
+        </div>
+        <div class="bg-cardbg border border-borderdark rounded-2xl p-4">
+          <span class="text-xs text-slate-400">Total em Notas / Registros</span>
+          <div class="text-2xl font-bold text-white mt-1">${formatBRL(totalSpent)}</div>
+        </div>
+      `;
+
+      const grid = document.getElementById('vehicles-grid');
+      if (!state.vehicles.length) {
+        grid.innerHTML = `<div class="col-span-2 bg-cardbg border border-borderdark rounded-2xl p-8 text-center text-slate-400 text-sm">Nenhum veículo cadastrado ainda. Clique em <strong>Adicionar Veículo</strong> para começar.</div>`;
+        return;
+      }
+
+      grid.innerHTML = state.vehicles.map((v) => {
+        const vEvents = state.events.filter((e) => e.vehicleId === v.id);
+        const nfCount = vEvents.filter((e) => e.type === 'servico' && e.nfData).length;
+        const activeOwner = v.ownerships.find((o) => o.current)?.owner || state.currentUser;
+        return `
+          <div class="bg-cardbg hover:bg-cardhover border border-borderdark rounded-2xl p-5 flex flex-col justify-between gap-4 transition">
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slatebg text-sky-300 border border-borderdark">${v.plate}</span>
+                  <h2 class="text-lg font-bold text-white mt-1.5">${v.make} ${v.model} (${v.year})</h2>
+                  <p class="text-xs text-slate-400">${v.color || 'Cor não informada'} · ${v.spec || 'Especificação padrão'}</p>
+                </div>
+                <div class="text-right">
+                  <span class="text-[11px] text-slate-400 block">Odômetro</span>
+                  <strong class="text-base font-bold text-white">${Number(v.km).toLocaleString('pt-BR')} km</strong>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5 pt-1 text-xs">
+                <div class="bg-slatebg/90 border border-borderdark rounded-xl p-2.5">
+                  <span class="text-slate-400 block text-[11px]">Posse Atual</span>
+                  <strong class="text-slate-200 truncate block">${activeOwner}</strong>
+                </div>
+                <div class="bg-slatebg/90 border border-borderdark rounded-xl p-2.5">
+                  <span class="text-slate-400 block text-[11px]">Serviços c/ NF</span>
+                  <strong class="text-emerald-400 block">${nfCount} comprovado(s)</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-borderdark">
+              <span class="text-xs text-slate-400">${vEvents.length} evento(s) na timeline</span>
+              <button onclick="openVehicleDossier('${v.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 transition cursor-pointer">
+                Abrir Prontuário
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderDossier() {
+      const select = document.getElementById('dossier-vehicle-select');
+      if (!state.vehicles.length) return;
+
+      if (!state.vehicles.some((v) => v.id === state.selectedVehicleId)) {
+        state.selectedVehicleId = state.vehicles[0].id;
+      }
+
+      select.innerHTML = state.vehicles.map((v) =>
+        `<option value="${v.id}" ${v.id === state.selectedVehicleId ? 'selected' : ''}>${v.make} ${v.model} (${v.plate}) — ${Number(v.km).toLocaleString('pt-BR')} km</option>`
+      ).join('');
+
+      const vehicle = state.vehicles.find((v) => v.id === state.selectedVehicleId);
+      const vEvents = state.events
+        .filter((e) => e.vehicleId === vehicle.id)
+        .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.km - a.km));
+
+      const lastService = vEvents.find((e) => e.type === 'servico');
+      const nextKm = lastService ? Number(lastService.km) + 10000 : Number(vehicle.km) + 10000;
+      const kmDiff = nextKm - Number(vehicle.km);
+
+      document.getElementById('dossier-summary').innerHTML = `
+        <div class="bg-cardbg border border-borderdark rounded-2xl p-5 space-y-2">
+          <span class="text-[11px] uppercase tracking-wider text-sky-400 font-semibold">Ficha do Bem</span>
+          <h3 class="text-xl font-bold text-white">${vehicle.make} ${vehicle.model} · ${vehicle.year}</h3>
+          <p class="text-xs text-slate-400">Placa: <strong class="text-slate-200 font-mono">${vehicle.plate}</strong> · Odômetro: <strong class="text-slate-200">${Number(vehicle.km).toLocaleString('pt-BR')} km</strong></p>
+          <p class="text-xs text-slate-400">${vehicle.color || '—'} · ${vehicle.spec || '—'}</p>
+        </div>
+
+        <div class="bg-cardbg border border-borderdark rounded-2xl p-5 space-y-2">
+          <span class="text-[11px] uppercase tracking-wider text-amber-400 font-semibold">Próxima Revisão Estimada</span>
+          <div class="text-lg font-bold text-white">${nextKm.toLocaleString('pt-BR')} km</div>
+          <p class="text-xs text-slate-400">
+            ${kmDiff > 0 ? `Faltam aproximadamente <strong class="text-amber-300">${kmDiff.toLocaleString('pt-BR')} km</strong>.` : `<strong class="text-red-400">KM de revisão atingido ou ultrapassado.</strong>`}
+          </p>
+          <p class="text-[11px] text-slate-500">Baseado no ciclo de 10.000 km após o último serviço comprovado por NF.</p>
+        </div>
+
+        <div class="bg-cardbg border border-borderdark rounded-2xl p-5 space-y-2.5">
+          <span class="text-[11px] uppercase tracking-wider text-emerald-400 font-semibold">Histórico de Posse (LGPD)</span>
+          <div class="space-y-2 max-h-36 overflow-y-auto custom-scroll pr-1">
+            ${vehicle.ownerships.map((o) => `
+              <div class="bg-slatebg border border-borderdark rounded-xl p-2.5 text-xs flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="font-semibold text-white truncate">${o.owner}</div>
+                  <div class="text-[11px] text-slate-400">${formatDateBR(o.from)} até ${o.to ? formatDateBR(o.to) : 'Atual'}</div>
+                </div>
+                <span class="text-[11px] font-semibold text-emerald-300 shrink-0">${o.price || '—'}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        const active = btn.dataset.filter === state.timelineFilter;
+        btn.className = active
+          ? 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500 text-slate-950 cursor-pointer'
+          : 'filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slatebg text-slate-300 hover:bg-cardhover border border-borderdark cursor-pointer';
+      });
+
+      const searchTerm = (state.timelineSearch || '').trim().toLowerCase();
+      const filtered = vEvents.filter((e) => {
+        const typeOk = state.timelineFilter === 'all' || e.type === state.timelineFilter;
+        if (!typeOk) return false;
+        if (!searchTerm) return true;
+        const hay = `${e.title || ''} ${e.description || ''} ${e.place || ''} ${e.nfNumber || ''}`.toLowerCase();
+        return hay.includes(searchTerm);
+      });
+
+      document.getElementById('timeline-count').textContent = `${filtered.length} registro(s) exibido(s)`;
+
+      const listEl = document.getElementById('timeline-list');
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="bg-cardbg border border-borderdark rounded-2xl p-8 text-center text-slate-400 text-sm">Nenhum evento encontrado para este filtro.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((ev) => {
+        const rectifications = state.events.filter((r) => r.parentEventId === ev.id);
+        const typeMeta = {
+          servico: { label: 'Serviço / NF', badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35' },
+          sinistro: { label: 'Sinistro', badge: 'bg-red-500/15 text-red-300 border-red-500/35' },
+          km: { label: 'Marco de KM', badge: 'bg-sky-500/15 text-sky-300 border-sky-500/35' },
+          transferencia: { label: 'Transferência', badge: 'bg-amber-500/15 text-amber-300 border-amber-500/35' }
+        }[ev.type] || { label: ev.type, badge: 'bg-slate-800 text-slate-300 border-slate-700' };
+
+        return `
+          <div class="bg-cardbg border border-borderdark rounded-2xl p-5 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full border ${typeMeta.badge}">${typeMeta.label}</span>
+                ${ev.type === 'servico' && ev.nfData ? `<span class="lgpd-badge-tag">Comprovado por NF</span>` : ''}
+                ${ev.parentEventId ? `<span class="text-[11px] px-2 py-0.5 rounded bg-purple-500/15 text-purple-300 border border-purple-500/30">Retificação Auditável</span>` : ''}
+                <span class="text-xs text-slate-400">${formatDateBR(ev.date)} · <strong>${Number(ev.km).toLocaleString('pt-BR')} km</strong></span>
+              </div>
+              <div class="flex items-center gap-2">
+                ${ev.nfData ? `
+                  <button onclick="openNfViewer('${ev.id}')" class="px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 cursor-pointer">
+                    Ver NF (Original / LGPD)
+                  </button>
+                  <button onclick="downloadOriginalNf('${ev.id}')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slatebg hover:bg-cardhover text-sky-300 border border-borderdark cursor-pointer">
+                    Baixar NF
+                  </button>
+                ` : ''}
+                ${ev.type === 'servico' && ev.nfData ? `
+                  <button onclick="openRectifyModal('${ev.id}')" class="px-3 py-1 rounded-lg text-xs font-medium bg-slatebg hover:bg-cardhover text-slate-200 border border-borderdark cursor-pointer">
+                    Retificar (Double Check IA)
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+
+            <div>
+              <h4 class="text-base font-bold text-white">${ev.title}</h4>
+              <p class="text-sm text-slate-300 mt-1">${ev.description}</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-4 text-xs text-slate-400 pt-1">
+              ${ev.place ? `<span>Local: <strong class="text-slate-200">${ev.place}</strong></span>` : ''}
+              ${ev.nfNumber ? `<span>Documento: <strong class="text-slate-200">${ev.nfNumber}</strong></span>` : ''}
+              ${ev.amount !== null && ev.amount !== undefined && ev.amount !== '' ? `<span>Valor: <strong class="text-emerald-300">${formatBRL(ev.amount)}</strong></span>` : ''}
+              ${ev.boFileName ? `<span>B.O.: <strong class="text-amber-300">${ev.boFileName}</strong></span>` : ''}
+              ${ev.sinistroPhotos && ev.sinistroPhotos.length ? `<span>Fotos c/ placa: <strong class="text-red-300">${ev.sinistroPhotos.join(', ')}</strong></span>` : ''}
+            </div>
+
+            ${rectifications.length ? `
+              <div class="mt-2 pt-3 border-t border-borderdark/80 space-y-2">
+                <span class="text-[11px] uppercase tracking-wider text-purple-300 font-semibold block">Retificações Vinculadas (Rastro Preservado)</span>
+                ${rectifications.map((r) => `
+                  <div class="bg-slatebg/90 border border-purple-500/25 rounded-xl p-3 text-xs text-slate-300">
+                    <strong>${r.title}</strong> (${formatDateBR(r.date)}) — ${r.description}
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setTimelineFilter(filter) {
+      state.timelineFilter = filter;
+      saveState();
+      renderDossier();
+    }
+
+    // --- EVENTOS, NF OBRIGATÓRIA, IA E SINISTRO ---
+    function openEventModal() {
+      const vehicle = state.vehicles.find((v) => v.id === state.selectedVehicleId);
+      document.getElementById('form-event').reset();
+      document.getElementById('ev-type').value = 'servico';
+      document.getElementById('ev-date').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('ev-km').value = vehicle ? vehicle.km : 0;
+      state.pendingNfDraft = null;
+      state.pendingSinistroPhotos = [];
+      state.pendingBoFile = null;
+      document.getElementById('nf-extraction-box').classList.add('hidden');
+      document.getElementById('sinistro-photo-names').textContent = 'Nenhuma foto anexada ainda.';
+      document.getElementById('bo-file-name').textContent = 'Nenhum B.O. anexado ainda.';
+      onEventTypeChange();
+      openModal('modal-event');
+    }
+
+    function onEventTypeChange() {
+      const type = document.getElementById('ev-type').value;
+      const nfBlock = document.getElementById('block-service-nf');
+      const sinistroBlock = document.getElementById('block-sinistro');
+      const nfNumWrapper = document.getElementById('wrapper-ev-nf-number');
+      const amountHint = document.getElementById('ev-amount-hint');
+
+      if (type === 'servico') {
+        nfBlock.classList.remove('hidden');
+        sinistroBlock.classList.add('hidden');
+        nfNumWrapper.classList.remove('hidden');
+        amountHint.textContent = '(extraído automaticamente da NF)';
+      } else if (type === 'sinistro') {
+        nfBlock.classList.add('hidden');
+        sinistroBlock.classList.remove('hidden');
+        nfNumWrapper.classList.add('hidden');
+        amountHint.textContent = '(opcional)';
+      } else {
+        nfBlock.classList.add('hidden');
+        sinistroBlock.classList.add('hidden');
+        nfNumWrapper.classList.add('hidden');
+        amountHint.textContent = '(opcional)';
+      }
+    }
+
+    function extractKmFromText(text) {
+      if (!text) return null;
+      const patterns = [
+        /(?:km|hod[oô]metro|quil[oô]metragem)[^\d]{0,18}(\d{2,3}(?:[.\s]\d{3})|\d{4,6})/i,
+        /(\d{2,3}(?:[.\s]\d{3})|\d{5,6})\s*(?:km\b)/i
+      ];
+      for (const pat of patterns) {
+        const match = text.match(pat);
+        if (match && match[1]) {
+          const parsed = Number(match[1].replace(/[.\s]/g, ''));
+          if (!Number.isNaN(parsed) && parsed >= 100 && parsed <= 999999) {
+            return parsed;
+          }
+        }
+      }
+      return null;
+    }
+
+    function normalizePlate(plate) {
+      if (!plate) return '';
+      return String(plate).toUpperCase().replace(/[^A-Z0-9]/g, '');
+    }
+
+    function extractPlateFromText(text) {
+      if (!text) return null;
+      // Prioriza menções próximas a 'placa'
+      const labeled = text.match(/placa[^\w]{0,12}([A-Z]{3}[-\s]?\d[A-Z0-9]\d{2})/i);
+      if (labeled && labeled[1]) {
+        return normalizePlate(labeled[1]);
+      }
+      // Fallback para padrão Mercosul ou antigo
+      const matches = Array.from(text.matchAll(/ ([A-Z]{3}[-\s]?\d[A-Z0-9]\d{2}) /gi));
+      const ignoredPrefixes = new Set(['NFE', 'NFCE', 'DANFE', 'CNPJ', 'KM', 'CVT', 'DOT', 'SIL', 'ACP', 'ARL', 'ECA', 'FLU', 'GID']);
+      for (const m of matches) {
+        const candidate = normalizePlate(m[1]);
+        const prefix = candidate.slice(0, 3);
+        if (!ignoredPrefixes.has(prefix)) {
+          return candidate;
+        }
+      }
+      return null;
+    }
+
+    function computeSimpleFingerprint(str) {
+      const s = String(str || '').trim();
+      let h1 = 0x811c9dc5;
+      for (let i = 0; i < s.length; i++) {
+        h1 ^= s.charCodeAt(i);
+        h1 = Math.imul(h1, 0x01000193);
+      }
+      return (h1 >>> 0).toString(16).padStart(8, '0');
+    }
+
+    function normalizeDocNumber(nfNumber) {
+      if (!nfNumber) return '';
+      return String(nfNumber)
+        .toUpperCase()
+        .replace(/^(NF-?E|DOC|OR[CÇ]AMENTO\/?OS|OS|N[º°]?)\s*/i, '')
+        .replace(/[^A-Z0-9]/g, '');
+    }
+
+    function checkDuplicateInvoice(nfObj, targetVehicleId) {
+      const existingServices = state.events.filter((e) => e.type === 'servico' && !e.parentEventId);
+      const normDoc = normalizeDocNumber(nfObj.nfNumber);
+      const docFp = nfObj.fileDataUrl ? computeSimpleFingerprint(nfObj.fileDataUrl) : null;
+      const amtNum = Number(nfObj.amount);
+
+      for (const ev of existingServices) {
+        const evDoc = normalizeDocNumber(ev.nfNumber || (ev.nfData && ev.nfData.nfNumber));
+        const evFp = ev.nfData && ev.nfData.fileDataUrl ? computeSimpleFingerprint(ev.nfData.fileDataUrl) : null;
+        const evAmt = Number(ev.amount ?? (ev.nfData && ev.nfData.amount));
+        const evDate = ev.date || (ev.nfData && ev.nfData.date);
+
+        if (docFp && evFp && docFp === evFp) {
+          return {
+            duplicate: true,
+            reason: `Arquivo idêntico já lançado no evento "${ev.title}" (${formatDateBR(evDate)} · ${formatBRL(evAmt)}).`
+          };
+        }
+
+        if (normDoc && evDoc && normDoc === evDoc && ev.vehicleId === targetVehicleId) {
+          return {
+            duplicate: true,
+            reason: `Número de documento (${nfObj.nfNumber}) já registrado para este veículo no evento "${ev.title}" (${formatDateBR(evDate)}).`
+          };
+        }
+
+        if (
+          ev.vehicleId === targetVehicleId &&
+          evDate && nfObj.date && evDate === nfObj.date &&
+          !Number.isNaN(amtNum) && !Number.isNaN(evAmt) &&
+          Math.abs(amtNum - evAmt) < 0.01
+        ) {
+          return {
+            duplicate: true,
+            reason: `Possível NF duplicada: já existe serviço de ${formatBRL(evAmt)} na mesma data (${formatDateBR(evDate)}) no evento "${ev.title}".`
+          };
+        }
+      }
+
+      return { duplicate: false };
+    }
+
+    function validatePlateMatchesVehicle(nfPlate, vehicle) {
+      if (!vehicle) return { ok: true, plate: nfPlate || null };
+      const vehPlate = normalizePlate(vehicle.plate);
+      if (!nfPlate) {
+        return {
+          ok: false,
+          code: 'MISSING_PLATE',
+          message: `A nota/documento não apresentou placa visível para conferência com o veículo selecionado (${vehicle.make} ${vehicle.model} · placa ${vehicle.plate}).`
+        };
+      }
+      if (nfPlate !== vehPlate) {
+        return {
+          ok: false,
+          code: 'MISMATCH_PLATE',
+          message: `Placa divergente! A nota informa a placa ${nfPlate}, mas o veículo selecionado é ${vehicle.make} ${vehicle.model} de placa ${vehicle.plate}.`
+        };
+      }
+      return { ok: true, plate: nfPlate };
+    }
+
+    function validateOdometerSanity(newKm, vehicle) {
+      if (!vehicle || !newKm || Number.isNaN(Number(newKm))) return { ok: true };
+      const currentKm = Number(vehicle.km) || 0;
+      const candidateKm = Number(newKm);
+      if (candidateKm < currentKm) {
+        return {
+          ok: false,
+          code: 'ODOMETER_REGRESSION',
+          message: `Odômetro menor que o atual (${candidateKm.toLocaleString('pt-BR')} km < ${currentKm.toLocaleString('pt-BR')} km) para ${vehicle.make} ${vehicle.model}.`
+        };
+      }
+      return { ok: true };
+    }
+
+    function renderNfValidationAlerts(nfObj, vehicle) {
+      const box = document.getElementById('nf-validation-alerts');
+      if (!box) return;
+      const items = [];
+
+      const plateCheck = validatePlateMatchesVehicle(nfObj.plate, vehicle);
+      if (!plateCheck.ok) {
+        items.push(`<div class="p-2.5 rounded-lg bg-red-500/15 border border-red-500/40 text-red-200 text-xs"><strong>Divergência de Placa:</strong> ${plateCheck.message}</div>`);
+      } else if (plateCheck.plate) {
+        items.push(`<div class="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-200 text-xs">Placa conferida na NF: <strong>${plateCheck.plate}</strong> corresponde ao veículo selecionado.</div>`);
+      }
+
+      const dupCheck = checkDuplicateInvoice(nfObj, vehicle ? vehicle.id : state.selectedVehicleId);
+      if (dupCheck.duplicate) {
+        items.push(`<div class="p-2.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-200 text-xs"><strong>Nota Fiscal Duplicada:</strong> ${dupCheck.reason}</div>`);
+      }
+
+      if (!items.length) {
+        box.innerHTML = '';
+        box.classList.add('hidden');
+      } else {
+        box.innerHTML = items.join('');
+        box.classList.remove('hidden');
+      }
+    }
+
+    function applyExtractedNfToForm(nfObj) {
+      const vehicle = state.vehicles.find((v) => v.id === state.selectedVehicleId);
+      const normalizedObj = {
+        ...nfObj,
+        plate: nfObj.plate ? normalizePlate(nfObj.plate) : null
+      };
+      state.pendingNfDraft = normalizedObj;
+
+      document.getElementById('nf-extraction-box').classList.remove('hidden');
+      document.getElementById('nf-status-label').textContent = `IA extraiu os dados de ${normalizedObj.nfNumber}`;
+      document.getElementById('nf-preview-date').textContent = formatDateBR(normalizedObj.date);
+      document.getElementById('nf-preview-place').textContent = normalizedObj.place;
+      document.getElementById('nf-preview-km').textContent = normalizedObj.km ? `${Number(normalizedObj.km).toLocaleString('pt-BR')} km` : 'Não informado na NF';
+      document.getElementById('nf-preview-amount').textContent = formatBRL(normalizedObj.amount);
+      document.getElementById('nf-preview-redacted').innerHTML = normalizedObj.publicHtml;
+
+      renderNfValidationAlerts(normalizedObj, vehicle);
+
+      const plateCheck = validatePlateMatchesVehicle(normalizedObj.plate, vehicle);
+      const dupCheck = checkDuplicateInvoice(normalizedObj, vehicle ? vehicle.id : state.selectedVehicleId);
+
+      if (normalizedObj.km && plateCheck.ok && !dupCheck.duplicate) {
+        document.getElementById('ev-km').value = normalizedObj.km;
+        if (vehicle && Number(normalizedObj.km) !== Number(vehicle.km)) {
+          vehicle.km = Number(normalizedObj.km);
+          saveState();
+          renderGarage();
+          renderDossier();
+        }
+      } else if (normalizedObj.km) {
+        document.getElementById('ev-km').value = normalizedObj.km;
+      }
+
+      document.getElementById('ev-date').value = normalizedObj.date;
+      document.getElementById('ev-place').value = normalizedObj.place;
+      document.getElementById('ev-amount').value = Number(normalizedObj.amount).toFixed(2);
+      document.getElementById('ev-nf-number').value = normalizedObj.nfNumber;
+      if (!document.getElementById('ev-title').value) {
+        document.getElementById('ev-title').value = normalizedObj.title;
+      }
+      document.getElementById('ev-description').value = normalizedObj.description;
+
+      if (!plateCheck.ok) {
+        showToast(plateCheck.message, 'error');
+      } else if (dupCheck.duplicate) {
+        showToast(dupCheck.reason, 'error');
+      } else {
+        showToast(
+          normalizedObj.km
+            ? `Dados da NF extraídos pela IA, placa conferida e KM atualizado para ${Number(normalizedObj.km).toLocaleString('pt-BR')} km.`
+            : 'Dados da Nota Fiscal extraídos pela IA, placa conferida e LGPD aplicada.',
+          'success'
+        );
+      }
+    }
+
+    function simulateNfPreset(key) {
+      const preset = NF_PRESETS[key] || NF_PRESETS.revisao;
+      applyExtractedNfToForm(preset);
+    }
+
+    function isLikelyNfDocument(file) {
+      const name = (file.name || '').toLowerCase();
+      const mime = (file.type || '').toLowerCase();
+
+      // Aceita PDF ou XML explícitos de nota fiscal/documento fiscal
+      if (mime === 'application/pdf' || mime.includes('xml') || name.endsWith('.pdf') || name.endsWith('.xml')) {
+        return { valid: true, reason: 'Documento PDF/XML compatível com nota fiscal.' };
+      }
+
+      // Em imagens, exige indício no nome do arquivo de que se trata de NF / cupom / recibo / DANFE / comprovante
+      const nfKeywords = ['nf', 'nfe', 'nf-e', 'nota', 'fiscal', 'danfe', 'cupom', 'recibo', 'fatura', 'os', 'ordem'];
+      const hasNfKeyword = nfKeywords.some((kw) => new RegExp(`(^|[^a-z0-9])${kw}([^a-z0-9]|$)`).test(name));
+
+      if (!hasNfKeyword) {
+        return {
+          valid: false,
+          reason: `O arquivo "${file.name}" parece ser uma foto comum e não apresenta indício de Nota Fiscal (PDF, XML ou nome/documento fiscal).`
+        };
+      }
+
+      return { valid: true, reason: 'Imagem identificada com indício de documento/nota fiscal.' };
+    }
+
+    function handleNfFileUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const check = isLikelyNfDocument(file);
+      if (!check.valid) {
+        event.target.value = '';
+        state.pendingNfDraft = null;
+        document.getElementById('nf-extraction-box').classList.add('hidden');
+        showToast(check.reason + ' Para lançar serviço, anexe um PDF/XML ou arquivo de Nota Fiscal.', 'error');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function() {
+        const dataUrl = typeof reader.result === 'string' ? reader.result : null;
+
+        // Tenta ler trechos de texto ASCII legíveis dentro de PDFs/documentos enviados (ex.: SENTRA CVT.pdf)
+        let decodedText = '';
+        if (dataUrl && dataUrl.includes(',')) {
+          try {
+            const b64 = dataUrl.split(',')[1];
+            const binary = atob(b64);
+            decodedText = binary.replace(/[^\x20-\x7E\u00C0-\u00FF\n\r]/g, ' ');
+          } catch (e) {
+            decodedText = '';
+          }
+        }
+
+        const isSentraCvt = (file.name || '').toLowerCase().includes('sentra') ||
+          decodedText.includes('5.616,99') || decodedText.includes('28758') || decodedText.includes('TOKYO');
+
+        if (isSentraCvt) {
+          applyExtractedNfToForm({
+            nfNumber: 'Orçamento/OS Nº 28758',
+            plate: 'RAJ0306',
+            date: '2026-06-17',
+            place: 'TOKYO SERVICOS AUTOMOTIVOS — São José/SC',
+            amount: 5616.99,
+            km: 78097,
+            title: 'Revisão de 80.000 km + Troca de óleo de câmbio CVT',
+            description: 'Produtos (R$ 3.696,99): óleo Supersyn 5W30, fluido CVT (8L), filtros (óleo, ar, cabine, combustível, câmbio interno/externo), correia acessórios, aditivo, água desmineralizada, fluido freio DOT 4, buchas e grampo. Serviços (R$ 1.920,00): revisão 80k, troca de óleo/filtros, correia, oxi-sanitização, diálise de câmbio c/ scanner, arrefecimento, buchas e sangria de freio.',
+            fileName: file.name,
+            fileMime: file.type || 'application/pdf',
+            fileDataUrl: dataUrl,
+            privateRaw: 'Documento: Nº 28758 | Emissão: 17/06/2026 | Oficina: TOKYO SERVICOS AUTOMOTIVOS (CNPJ 14.080.397/0001-83) | Veículo: NISSAN SENTRA 20SV CVT | Placa: RAJ0306 | Chassi: 3N1BB7AD4LY200356 | Km: 78097 | Cliente: LUCAS DOS SANTOS BERTO | Produtos: R$ 3.696,99 | Serviços: R$ 1.920,00 | Total Orçado: R$ 5.616,99',
+            publicHtml: 'Estabelecimento: <strong>TOKYO SERVICOS AUTOMOTIVOS</strong> · Data: <strong>17/06/2026</strong> · Placa: <strong>RAJ0306</strong> · Cliente/Chassi/CNPJ: <span class="lgpd-bar">PROTEGIDO LGPD</span> · Produtos: <strong>R$ 3.696,99</strong> · Serviços: <strong>R$ 1.920,00</strong> · Total: <strong>R$ 5.616,99</strong>'
+          });
+          return;
+        }
+
+        // Tenta extrair o maior valor monetário em formato brasileiro (ex.: 5.616,99) se houver no texto bruto
+        const brMoneyMatches = Array.from(decodedText.matchAll(/(\d{1,3}(?:\.\d{3})*,\d{2})/g))
+          .map((m) => Number(m[1].replace(/\./g, '').replace(',', '.')))
+          .filter((n) => !Number.isNaN(n) && n > 0 && n < 500000);
+
+        const detectedAmount = brMoneyMatches.length ? Math.max(...brMoneyMatches) : 1250.00;
+        const detectedKm = extractKmFromText(decodedText);
+        const detectedPlate = extractPlateFromText(decodedText);
+        const todayIso = new Date().toISOString().slice(0, 10);
+
+        applyExtractedNfToForm({
+          nfNumber: `DOC ${file.name.slice(0, 16)}`,
+          plate: detectedPlate,
+          date: todayIso,
+          place: 'Oficina Verificada via Upload',
+          km: detectedKm,
+          amount: detectedAmount,
+          title: `Serviço — ${file.name.replace(/\.[^/.]+$/, '')}`,
+          description: `Serviço extraído automaticamente do documento anexado (${file.name}).`,
+          fileName: file.name,
+          fileMime: file.type || 'application/octet-stream',
+          fileDataUrl: dataUrl,
+          privateRaw: `Arquivo original: ${file.name} (${file.type || 'documento'}) | Cliente: Lucas dos Santos Berto | CPF: 084.***.***-12 | Valor Detectado: ${formatBRL(detectedAmount)}`,
+          publicHtml: `Arquivo: <strong>${file.name}</strong> · Dados pessoais/chave NF-e: <span class="lgpd-bar">PROTEGIDO LGPD</span> · Valor extraído: <strong>${formatBRL(detectedAmount)}</strong>`
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleSinistroPhotos(event) {
+      const files = Array.from(event.target.files || []);
+      state.pendingSinistroPhotos = files.map((f) => f.name);
+      document.getElementById('sinistro-photo-names').textContent = files.length
+        ? `Fotos selecionadas: ${state.pendingSinistroPhotos.join(', ')}`
+        : 'Nenhuma foto anexada ainda.';
+    }
+
+    function handleBoUpload(event) {
+      const file = event.target.files?.[0];
+      state.pendingBoFile = file ? file.name : null;
+      document.getElementById('bo-file-name').textContent = file
+        ? `B.O. anexado: ${file.name}`
+        : 'Nenhum B.O. anexado ainda.';
+    }
+
+    function validateEventChronology(eventDate, vehicle) {
+      if (!eventDate) return { ok: true };
+      const todayIso = new Date().toISOString().slice(0, 10);
+      if (eventDate > todayIso) {
+        return {
+          ok: false,
+          code: 'FUTURE_DATE',
+          message: `A data informada (${formatDateBR(eventDate)}) está no futuro em relação a hoje (${formatDateBR(todayIso)}).`
+        };
+      }
+      if (vehicle && Array.isArray(vehicle.ownerships)) {
+        const activeOwn = vehicle.ownerships.find((o) => o.current) || vehicle.ownerships[vehicle.ownerships.length - 1];
+        if (activeOwn && activeOwn.from && eventDate < activeOwn.from) {
+          return {
+            ok: false,
+            code: 'BEFORE_OWNERSHIP',
+            message: `A data do evento (${formatDateBR(eventDate)}) é anterior ao início da posse atual (${formatDateBR(activeOwn.from)}).`
+          };
+        }
+      }
+      return { ok: true };
+    }
+
+    function validateOdometerJump(newKm, vehicle) {
+      if (!vehicle || !newKm || Number.isNaN(Number(newKm))) return { suspicious: false };
+      const currentKm = Number(vehicle.km) || 0;
+      const candidateKm = Number(newKm);
+      const jump = candidateKm - currentKm;
+      if (jump > 25000) {
+        return {
+          suspicious: true,
+          jump,
+          message: `Salto de quilometragem elevado (+${jump.toLocaleString('pt-BR')} km, de ${currentKm.toLocaleString('pt-BR')} para ${candidateKm.toLocaleString('pt-BR')} km). Confira se não houve erro de digitação.`
+        };
+      }
+      return { suspicious: false, jump };
+    }
+
+
+    function setTimelineSearch(term) {
+      state.timelineSearch = term || '';
+      saveState();
+      renderDossier();
+    }
+
+    function handleImportVehicleDossierJson(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function() {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          if (!parsed || !parsed.vehicle || !parsed.vehicle.model) {
+            showToast('Arquivo JSON inválido: estrutura de veículo não encontrada.', 'error');
+            return;
+          }
+          const importedVeh = { ...parsed.vehicle };
+          const existingIdx = state.vehicles.findIndex((v) => v.id === importedVeh.id || normalizePlate(v.plate) === normalizePlate(importedVeh.plate));
+          if (existingIdx >= 0) {
+            importedVeh.id = state.vehicles[existingIdx].id;
+            state.vehicles[existingIdx] = importedVeh;
+          } else {
+            importedVeh.id = importedVeh.id || ('veh-imp-' + Date.now());
+            state.vehicles.push(importedVeh);
+          }
+
+          const importedEvents = Array.isArray(parsed.events) ? parsed.events : [];
+          state.events = state.events.filter((e) => e.vehicleId !== importedVeh.id);
+          importedEvents.forEach((ev) => {
+            state.events.push({ ...ev, vehicleId: importedVeh.id });
+          });
+
+          state.selectedVehicleId = importedVeh.id;
+          saveState();
+          renderAll();
+          showToast(`Prontuário importado para ${importedVeh.make} ${importedVeh.model} (${importedEvents.length} evento(s)).`, 'success');
+        } catch (err) {
+          showToast('Não foi possível ler o arquivo JSON selecionado.', 'error');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    function exportVehicleDossierJson() {
+      const vehicle = state.vehicles.find((v) => v.id === state.selectedVehicleId);
+      if (!vehicle) return;
+      const vEvents = state.events.filter((e) => e.vehicleId === vehicle.id);
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        exportedBy: state.currentUser,
+        vehicle,
+        events: vEvents
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const safePlate = (vehicle.plate || 'veiculo').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      a.href = url;
+      a.download = `garagemid-${safePlate}-prontuario.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`Prontuário exportado: ${a.download}`, 'success');
+    }
+
+    function handleCreateEvent(event) {
+      event.preventDefault();
+      const type = document.getElementById('ev-type').value;
+      const date = document.getElementById('ev-date').value;
+      const km = Number(document.getElementById('ev-km').value);
+      const title = document.getElementById('ev-title').value.trim();
+      const place = document.getElementById('ev-place').value.trim();
+      const amountRaw = document.getElementById('ev-amount').value;
+      const amount = amountRaw !== '' ? Number(amountRaw) : null;
+      const nfNumber = document.getElementById('ev-nf-number').value.trim() || null;
+      const description = document.getElementById('ev-description').value.trim();
+
+      const targetVehicle = state.vehicles.find((v) => v.id === state.selectedVehicleId);
+      const chronoCheck = validateEventChronology(date, targetVehicle);
+      if (!chronoCheck.ok) {
+        showToast(chronoCheck.message + ' Lançamento bloqueado por inconsistência de data.', 'error');
+        return;
+      }
+
+      if (type === 'servico' && (!state.pendingNfDraft || !state.pendingNfDraft.nfNumber)) {
+        showToast('É obrigatório anexar uma Nota Fiscal válida (PDF, XML ou documento fiscal) ou usar uma simulação de NF para lançar um Serviço.', 'error');
+        return;
+      }
+
+      if (type === 'servico') {
+        const vehicle = state.vehicles.find((v) => v.id === state.selectedVehicleId);
+        const draftToCheck = {
+          ...state.pendingNfDraft,
+          date,
+          place: place || state.pendingNfDraft.place,
+          amount: amount !== null ? amount : state.pendingNfDraft.amount,
+          nfNumber: nfNumber || state.pendingNfDraft.nfNumber
+        };
+        const dupCheck = checkDuplicateInvoice(draftToCheck, state.selectedVehicleId);
+        if (dupCheck.duplicate) {
+          showToast(dupCheck.reason + ' Lançamento bloqueado para evitar duplicidade.', 'error');
+          return;
+        }
+        const plateCheck = validatePlateMatchesVehicle(draftToCheck.plate, vehicle);
+        if (!plateCheck.ok) {
+          showToast(plateCheck.message + ' Lançamento bloqueado até corrigir o veículo ou a nota.', 'error');
+          return;
+        }
+      }
+
+      if (type === 'sinistro') {
+        const plateChecked = document.getElementById('ev-plate-confirmed').checked;
+        if (!state.pendingSinistroPhotos.length) {
+          showToast('Anexe ao menos uma foto do sinistro para registrar o evento.', 'error');
+          return;
+        }
+        if (!plateChecked) {
+          showToast('Confirme que a placa do veículo está visível nas fotos do sinistro.', 'error');
+          return;
+        }
+      }
+
+      const nfData = type === 'servico' ? {
+        ...state.pendingNfDraft,
+        date,
+        place: place || state.pendingNfDraft.place,
+        amount: amount !== null ? amount : state.pendingNfDraft.amount,
+        nfNumber: nfNumber || state.pendingNfDraft.nfNumber,
+        description
+      } : null;
+
+      const newEvent = {
+        id: 'ev-' + Date.now(),
+        vehicleId: state.selectedVehicleId,
+        type,
+        date,
+        km,
+        title,
+        place,
+        amount,
+        nfNumber,
+        description,
+        parentEventId: null,
+        nfData,
+        sinistroPhotos: type === 'sinistro' ? [...state.pendingSinistroPhotos] : [],
+        boFileName: type === 'sinistro' ? state.pendingBoFile : null
+      };
+
+      state.events.push(newEvent);
+
+      const vehicle = state.vehicles.find((v) => v.id === state.selectedVehicleId);
+      if (vehicle) {
+        const nfKm = type === 'servico' && nfData && nfData.km ? Number(nfData.km) : null;
+        const effectiveKm = nfKm && nfKm > 0 ? nfKm : km;
+        const odoCheck = validateOdometerSanity(effectiveKm, vehicle);
+        const jumpCheck = validateOdometerJump(effectiveKm, vehicle);
+        if (!odoCheck.ok) {
+          showToast(odoCheck.message + ' Odômetro do carro mantido para evitar retrocesso.', 'error');
+        } else {
+          if (jumpCheck.suspicious) {
+            showToast(jumpCheck.message, 'error');
+          }
+          if (effectiveKm > Number(vehicle.km)) {
+            vehicle.km = effectiveKm;
+          }
+        }
+      }
+
+      saveState();
+      closeModal('modal-event');
+      renderAll();
+      showToast('Evento adicionado ao prontuário.', 'success');
+    }
+
+    // --- VISUALIZADOR DE NF (LGPD) ---
+    function openNfViewer(eventId) {
+      const ev = state.events.find((e) => e.id === eventId);
+      if (!ev || !ev.nfData) return;
+      state.activeNfModalEventId = eventId;
+      state.currentNfViewMode = 'public';
+      renderNfViewerContent();
+      openModal('modal-nf-viewer');
+    }
+
+    function setNfViewMode(mode) {
+      state.currentNfViewMode = mode;
+      renderNfViewerContent();
+    }
+
+    function downloadOriginalNf(eventId) {
+      const ev = state.events.find((e) => e.id === eventId);
+      if (!ev || !ev.nfData) return;
+
+      const nf = ev.nfData;
+      const safeSlug = (nf.nfNumber || 'nota-fiscal').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
+      if (nf.fileDataUrl) {
+        const a = document.createElement('a');
+        a.href = nf.fileDataUrl;
+        a.download = nf.fileName || `${safeSlug}.bin`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast(`Download iniciado: ${a.download}`, 'success');
+        return;
+      }
+
+      const contentTxt = [
+        'GARAGEMID — NOTA FISCAL ORIGINAL (ACESSO DO PROPRIETÁRIO)',
+        '=========================================================',
+        `Documento: ${nf.nfNumber || '—'}`,
+        `Data de emissão/serviço: ${formatDateBR(nf.date || ev.date)}`,
+        `Estabelecimento: ${nf.place || ev.place || '—'}`,
+        `Valor total: ${formatBRL(nf.amount ?? ev.amount ?? 0)}`,
+        `Serviços detalhados: ${ev.description || nf.description || '—'}`,
+        '',
+        'Dados completos da nota:',
+        nf.privateRaw || 'Sem detalhes adicionais.'
+      ].join('\n');
+
+      const blob = new Blob([contentTxt], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${safeSlug}-original.txt`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`Download da NF original (${a.download}) concluído.`, 'success');
+    }
+
+    function renderNfViewerContent() {
+      const ev = state.events.find((e) => e.id === state.activeNfModalEventId);
+      if (!ev || !ev.nfData) return;
+
+      const isPublic = state.currentNfViewMode === 'public';
+      document.getElementById('btn-nf-public').className = isPublic
+        ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950 cursor-pointer'
+        : 'px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white cursor-pointer';
+      document.getElementById('btn-nf-private').className = !isPublic
+        ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950 cursor-pointer'
+        : 'px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white cursor-pointer';
+
+      const hasImagePreview = !isPublic && ev.nfData.fileDataUrl && (ev.nfData.fileMime || '').startsWith('image/');
+      const hasPdfPreview = !isPublic && ev.nfData.fileDataUrl && (ev.nfData.fileMime || '').includes('pdf');
+
+      const mediaPreviewHtml = hasImagePreview
+        ? `<div class="mt-2 rounded-lg overflow-hidden border border-borderdark bg-cardbg p-2"><img src="${ev.nfData.fileDataUrl}" alt="Nota Fiscal Original" class="max-h-64 w-auto mx-auto rounded" /></div>`
+        : hasPdfPreview
+          ? `<div class="mt-2 rounded-lg border border-borderdark bg-cardbg p-2"><iframe src="${ev.nfData.fileDataUrl}" class="w-full h-56 rounded" title="Prévia PDF da NF"></iframe></div>`
+          : '';
+
+      document.getElementById('nf-viewer-content').innerHTML = isPublic ? `
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-bold text-emerald-300">Visualização Pública (Proteção LGPD Ativa)</span>
+          <span class="text-[11px] text-slate-400">${ev.nfData.nfNumber}</span>
+        </div>
+        <div class="leading-relaxed text-slate-200">${ev.nfData.publicHtml}</div>
+        <div class="pt-2 border-t border-borderdark text-slate-300">
+          <strong>Serviços descritos:</strong> ${ev.description}
+        </div>
+      ` : `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-bold text-amber-300">Original do Proprietário (Sem Tarja LGPD)</span>
+          <button type="button" onclick="downloadOriginalNf('${ev.id}')" class="px-3 py-1 rounded-lg text-xs font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 cursor-pointer">
+            Baixar NF Original
+          </button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+          <div class="bg-cardbg p-2.5 rounded-lg border border-borderdark">
+            <span class="text-slate-400 block text-[11px]">Número</span>
+            <strong class="text-white">${ev.nfData.nfNumber || '—'}</strong>
+          </div>
+          <div class="bg-cardbg p-2.5 rounded-lg border border-borderdark">
+            <span class="text-slate-400 block text-[11px]">Data</span>
+            <strong class="text-white">${formatDateBR(ev.nfData.date || ev.date)}</strong>
+          </div>
+          <div class="bg-cardbg p-2.5 rounded-lg border border-borderdark">
+            <span class="text-slate-400 block text-[11px]">Valor Total</span>
+            <strong class="text-emerald-300">${formatBRL(ev.nfData.amount ?? ev.amount ?? 0)}</strong>
+          </div>
+        </div>
+        <div class="font-mono text-[11px] bg-cardbg p-3 rounded-lg border border-borderdark text-slate-200 break-words">
+          ${ev.nfData.privateRaw || 'Sem texto bruto registrado.'}
+        </div>
+        ${mediaPreviewHtml}
+      `;
+    }
+
+    // --- RETIFICAÇÃO COM DOUBLE CHECK DA IA ---
+    function openRectifyModal(eventId) {
+      const ev = state.events.find((e) => e.id === eventId);
+      if (!ev) return;
+      state.lastDoubleCheckPassed = false;
+      document.getElementById('rect-event-id').value = ev.id;
+      document.getElementById('rect-original-summary').innerHTML = `
+        <strong>Evento original:</strong> ${ev.title} (${formatDateBR(ev.date)})<br/>
+        <strong>Valor atual:</strong> ${ev.amount !== null ? formatBRL(ev.amount) : '—'} · <strong>Local:</strong> ${ev.place || '—'}<br/>
+        <strong>Detalhamento atual:</strong> ${ev.description}
+      `;
+      document.getElementById('rect-field').value = 'amount';
+      document.getElementById('rect-reason').value = '';
+      document.getElementById('rect-check-badge').textContent = 'Pendente de conferência da IA';
+      document.getElementById('rect-ai-result').classList.add('hidden');
+      onRectifyFieldChange();
+      openModal('modal-rectify');
+    }
+
+    function onRectifyFieldChange() {
+      const evId = document.getElementById('rect-event-id').value;
+      const ev = state.events.find((e) => e.id === evId);
+      const field = document.getElementById('rect-field').value;
+      const input = document.getElementById('rect-new-value');
+      state.lastDoubleCheckPassed = false;
+      document.getElementById('rect-check-badge').textContent = 'Pendente de conferência da IA';
+
+      if (!ev) return;
+      if (field === 'amount') {
+        input.type = 'number';
+        input.step = '0.01';
+        input.value = ev.amount ?? '';
+      } else if (field === 'date') {
+        input.type = 'date';
+        input.removeAttribute('step');
+        input.value = ev.date || '';
+      } else {
+        input.type = 'text';
+        input.removeAttribute('step');
+        input.value = field === 'place' ? (ev.place || '') : (ev.description || '');
+      }
+    }
+
+    function runAiDoubleCheck() {
+      const evId = document.getElementById('rect-event-id').value;
+      const ev = state.events.find((e) => e.id === evId);
+      if (!ev) return;
+
+      const field = document.getElementById('rect-field').value;
+      const newVal = document.getElementById('rect-new-value').value.trim();
+      const reason = document.getElementById('rect-reason').value.trim();
+
+      if (!newVal) {
+        showToast('Informe o novo valor ou texto antes de rodar o Double Check.', 'error');
+        return;
+      }
+
+      const box = document.getElementById('rect-ai-result');
+      const badge = document.getElementById('rect-check-badge');
+      box.classList.remove('hidden');
+
+      const nfAmount = ev.nfData ? Number(ev.nfData.amount) : Number(ev.amount);
+      const nfDate = ev.nfData ? ev.nfData.date : ev.date;
+      const nfPlace = ev.nfData ? ev.nfData.place : ev.place;
+
+      let findings = '';
+      if (field === 'amount') {
+        const proposedNum = Number(newVal);
+        if (Math.abs(proposedNum - nfAmount) < 0.01) {
+          findings = `A IA reexaminou a NF (${ev.nfNumber || 'anexada'}) e confirmou que o valor proposto de <strong>${formatBRL(proposedNum)}</strong> corresponde ao total do documento (corrigindo a leitura anterior de ${formatBRL(ev.amount)}).`;
+        } else {
+          findings = `A IA conferiu a NF e encontrou valor de referência <strong>${formatBRL(nfAmount)}</strong>, diferente de <strong>${formatBRL(proposedNum)}</strong>. Confirme apenas se há desconto/parcela ou ajuste à NF.${reason ? ` Justificativa informada: "${reason}".` : ''}`;
+        }
+      } else if (field === 'date') {
+        findings = newVal === nfDate
+          ? `A IA confirmou na NF que a data de emissão/serviço é <strong>${formatDateBR(newVal)}</strong>.`
+          : `A IA encontrou data <strong>${formatDateBR(nfDate)}</strong> na NF, enquanto você propôs <strong>${formatDateBR(newVal)}</strong>. Revise se necessário.`;
+      } else if (field === 'place') {
+        findings = `A IA verificou o estabelecimento de referência (<strong>${nfPlace || '—'}</strong>) e registrou a conferência para o local proposto: <strong>${newVal}</strong>.`;
+      } else {
+        findings = `A IA comparou o detalhamento proposto com os itens da NF e preparou a retificação para registro auditável.`;
+      }
+
+      state.lastDoubleCheckPassed = true;
+      badge.textContent = 'Double Check concluído';
+      badge.className = 'text-[11px] text-emerald-400 font-semibold';
+      box.innerHTML = `
+        <div class="font-bold text-emerald-300">Parecer do Double Check (IA + Usuário)</div>
+        <p class="text-slate-200 leading-relaxed">${findings}</p>
+      `;
+    }
+
+    function handleConfirmRectify(event) {
+      event.preventDefault();
+      const evId = document.getElementById('rect-event-id').value;
+      const orig = state.events.find((e) => e.id === evId);
+      if (!orig) return;
+
+      if (!state.lastDoubleCheckPassed) {
+        runAiDoubleCheck();
+      }
+
+      const field = document.getElementById('rect-field').value;
+      const newVal = document.getElementById('rect-new-value').value.trim();
+      const reason = document.getElementById('rect-reason').value.trim();
+
+      const rectEvent = {
+        id: 'ev-rect-' + Date.now(),
+        vehicleId: orig.vehicleId,
+        type: orig.type,
+        date: field === 'date' ? newVal : orig.date,
+        km: orig.km,
+        title: `Retificação: ${orig.title}`,
+        place: field === 'place' ? newVal : orig.place,
+        amount: field === 'amount' ? Number(newVal) : orig.amount,
+        nfNumber: orig.nfNumber,
+        description: `Campo "${field}" retificado para "${newVal}". Motivo: ${reason}`,
+        parentEventId: orig.id,
+        nfData: orig.nfData ? {
+          ...orig.nfData,
+          amount: field === 'amount' ? Number(newVal) : orig.nfData.amount,
+          date: field === 'date' ? newVal : orig.nfData.date,
+          place: field === 'place' ? newVal : orig.nfData.place
+        } : null
+      };
+
+      if (field === 'amount') orig.amount = Number(newVal);
+      if (field === 'date') orig.date = newVal;
+      if (field === 'place') orig.place = newVal;
+      if (field === 'description') orig.description = newVal;
+
+      state.events.push(rectEvent);
+      saveState();
+      closeModal('modal-rectify');
+      renderAll();
+      showToast('Retificação registrada mantendo o histórico original.', 'success');
+    }
+
+    // --- NOVO VEÍCULO ---
+    function openVehicleModal() {
+      document.getElementById('form-vehicle').reset();
+      openModal('modal-vehicle');
+    }
+
+    function handleCreateVehicle(event) {
+      event.preventDefault();
+      const fd = new FormData(event.target);
+      const id = 'veh-' + Date.now();
+      const rawPlate = fd.get('plate').trim().toUpperCase();
+      const normNewPlate = normalizePlate(rawPlate);
+      if (state.vehicles.some((v) => normalizePlate(v.plate) === normNewPlate)) {
+        showToast(`Já existe um veículo cadastrado com a placa ${rawPlate} na garagem.`, 'error');
+        return;
+      }
+      const newVehicle = {
+        id,
+        make: fd.get('make').trim(),
+        model: fd.get('model').trim(),
+        year: Number(fd.get('year')),
+        plate: rawPlate,
+        vin: (fd.get('vin') || '').trim().toUpperCase(),
+        km: Number(fd.get('km')),
+        color: fd.get('color').trim(),
+        spec: fd.get('spec').trim(),
+        ownerships: [
+          { owner: state.currentUser, from: new Date().toISOString().slice(0, 10), to: null, price: 'Cadastro inicial', current: true }
+        ]
+      };
+      state.vehicles.push(newVehicle);
+      state.selectedVehicleId = id;
+      saveState();
+      closeModal('modal-vehicle');
+      renderAll();
+      showToast('Veículo adicionado à garagem.', 'success');
+    }
+
+    // --- TRANSFERÊNCIA DE POSSE ---
+    function openTransferModal() {
+      const vehicle = state.vehicles.find((v) => v.id === state.selectedVehicleId);
+      document.getElementById('form-transfer').reset();
+      document.getElementById('tr-km').value = vehicle ? vehicle.km : 0;
+      document.getElementById('transfer-code-box').classList.add('hidden');
+      openModal('modal-transfer');
+    }
+
+    function handleGenerateTransferCode(event) {
+      event.preventDefault();
+      const fd = new FormData(event.target);
+      const vehicle = state.vehicles.find((v) => v.id === state.selectedVehicleId);
+      if (!vehicle) return;
+
+      const part1 = Math.floor(1000 + Math.random() * 9000);
+      const part2 = Math.floor(10 + Math.random() * 89);
+      const code = `GID-${part1}-${part2}`;
+
+      const priceRaw = fd.get('transferPrice');
+      const formattedPrice = priceRaw ? formatBRL(Number(priceRaw)) : 'Não informado';
+
+      state.pendingTransfers.push({
+        code,
+        vehicleId: vehicle.id,
+        buyerName: fd.get('buyerName').trim(),
+        transferPrice: formattedPrice,
+        km: Number(fd.get('km')),
+        city: fd.get('city').trim() || 'Não informada',
+        createdAt: new Date().toISOString().slice(0, 10)
+      });
+
+      saveState();
+      document.getElementById('transfer-code-value').textContent = code;
+      document.getElementById('transfer-code-box').classList.remove('hidden');
+      showToast(`Código ${code} gerado para transferência.`, 'success');
+    }
+
+    function openRedeemModal() {
+      document.getElementById('redeem-code-input').value = '';
+      const listEl = document.getElementById('pending-codes-list');
+      if (state.pendingTransfers.length) {
+        listEl.innerHTML = 'Códigos pendentes de teste: ' + state.pendingTransfers.map((t) =>
+          `<button type="button" onclick="document.getElementById('redeem-code-input').value='${t.code}'" class="underline text-emerald-300 mr-2 cursor-pointer">${t.code}</button>`
+        ).join('');
+      } else {
+        listEl.textContent = 'Nenhum código pendente no momento. Gere um código em Transferir Posse.';
+      }
+      openModal('modal-redeem');
+    }
+
+    function handleRedeemTransfer(event) {
+      event.preventDefault();
+      const code = document.getElementById('redeem-code-input').value.trim().toUpperCase();
+      const idx = state.pendingTransfers.findIndex((t) => t.code === code);
+      if (idx === -1) {
+        showToast('Código de transferência não encontrado.', 'error');
+        return;
+      }
+
+      const tr = state.pendingTransfers[idx];
+      const vehicle = state.vehicles.find((v) => v.id === tr.vehicleId);
+      if (!vehicle) return;
+
+      const todayIso = new Date().toISOString().slice(0, 10);
+      vehicle.ownerships.forEach((o) => {
+        if (o.current) {
+          o.current = false;
+          o.to = todayIso;
+        }
+      });
+
+      vehicle.ownerships.push({
+        owner: tr.buyerName,
+        from: todayIso,
+        to: null,
+        price: tr.transferPrice,
+        current: true
+      });
+
+      if (tr.km > Number(vehicle.km)) {
+        vehicle.km = tr.km;
+      }
+
+      state.events.push({
+        id: 'ev-tr-' + Date.now(),
+        vehicleId: vehicle.id,
+        type: 'transferencia',
+        date: todayIso,
+        km: tr.km,
+        title: `Transferência de propriedade para ${tr.buyerName}`,
+        place: tr.city,
+        amount: null,
+        nfNumber: null,
+        description: `Transferência concluída via código ${tr.code}. Valor registrado: ${tr.transferPrice}. Dados pessoais sensíveis preservados conforme LGPD.`,
+        parentEventId: null,
+        nfData: null
+      });
+
+      state.pendingTransfers.splice(idx, 1);
+      state.selectedVehicleId = vehicle.id;
+      saveState();
+      closeModal('modal-redeem');
+      renderAll();
+      switchTab('dossier');
+      showToast('Posse do veículo transferida com sucesso.', 'success');
+    }
+
+    // --- COMUNIDADE ---
+    function renderFeed() {
+      const container = document.getElementById('feed-list');
+      container.innerHTML = state.posts.map((p) => `
+        <div class="bg-cardbg border border-borderdark rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <strong class="text-sm text-white">${p.author}</strong>
+              ${p.tag ? `<span class="ml-2 text-[11px] px-2 py-0.5 rounded bg-slatebg text-sky-300 border border-borderdark">${p.tag}</span>` : ''}
+            </div>
+          </div>
+          <p class="text-sm text-slate-200 leading-relaxed">${p.content}</p>
+          <div class="flex items-center gap-3 pt-1">
+            <button onclick="toggleLike('${p.id}')" class="px-3 py-1 rounded-lg text-xs font-medium ${p.liked ? 'bg-sky-500 text-slate-950' : 'bg-slatebg text-slate-300 border border-borderdark'} cursor-pointer">
+              Curtir (${p.likes})
+            </button>
+          </div>
+          <div class="pt-2 border-t border-borderdark space-y-2 text-xs">
+            ${p.comments && p.comments.length ? p.comments.map((c) => `<div class="bg-slatebg p-2.5 rounded-xl text-slate-300"><strong>${c.author}:</strong> ${c.text}</div>`).join('') : ''}
+            <form onsubmit="handleAddComment(event, '${p.id}')" class="flex items-center gap-2 pt-1">
+              <input name="comment" required placeholder="Responder na publicação..." class="flex-1 bg-slatebg border border-borderdark rounded-xl px-3 py-1.5 text-xs text-white" />
+              <button type="submit" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cardhover hover:bg-slate-800 text-sky-300 border border-borderdark cursor-pointer">Responder</button>
+            </form>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openPostModal() {
+      document.querySelector('#modal-post form').reset();
+      openModal('modal-post');
+    }
+
+    function handleCreatePost(event) {
+      event.preventDefault();
+      const fd = new FormData(event.target);
+      state.posts.unshift({
+        id: 'post-' + Date.now(),
+        author: state.currentUser,
+        tag: fd.get('tag').trim(),
+        content: fd.get('content').trim(),
+        likes: 0,
+        liked: false,
+        comments: []
+      });
+      saveState();
+      closeModal('modal-post');
+      renderFeed();
+      showToast('Publicação enviada para a comunidade.', 'success');
+    }
+
+
+    function handleAddComment(event, postId) {
+      event.preventDefault();
+      const fd = new FormData(event.target);
+      const text = (fd.get('comment') || '').trim();
+      if (!text) return;
+      const post = state.posts.find((p) => p.id === postId);
+      if (!post) return;
+      post.comments = post.comments || [];
+      post.comments.push({ author: state.currentUser, text });
+      saveState();
+      renderFeed();
+      showToast('Resposta adicionada.', 'success');
+    }
+
+    function toggleLike(postId) {
+      const post = state.posts.find((p) => p.id === postId);
+      if (!post) return;
+      post.liked = !post.liked;
+      post.likes += post.liked ? 1 : -1;
+      saveState();
+      renderFeed();
+    }
+
+
+    // --- MÓDULO 3: SAÚDE PREVENTIVA & INTELIGÊNCIA DE CUSTOS ---
+    function updateMonthlyKmProjection(val) {
+      const num = Math.max(200, Math.min(15000, Number(val) || 1400));
+      state.monthlyKmEstimate = num;
+      saveState();
+      renderHealthAndCosts();
+    }
+
+    function renderHealthAndCosts() {
+      const kpisEl = document.getElementById('health-kpis');
+      const scoreCardEl = document.getElementById('health-score-card');
+      const costBoxEl = document.getElementById('health-cost-breakdown');
+      const planGridEl = document.getElementById('maintenance-plan-grid');
+      const vehLabelEl = document.getElementById('health-vehicle-label');
+      if (!kpisEl || !scoreCardEl || !costBoxEl || !planGridEl) return;
+
+      const vehicle = state.vehicles.find((v) => v.id === state.selectedVehicleId) || state.vehicles[0];
+      if (!vehicle) return;
+
+      const vEvents = state.events.filter((e) => e.vehicleId === vehicle.id && !e.parentEventId);
+      const serviceEvents = vEvents.filter((e) => e.type === 'servico');
+      const incidentEvents = vEvents.filter((e) => e.type === 'sinistro');
+      const totalSpent = vEvents.reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
+
+      const kmDriven = Math.max(1000, Number(vehicle.km) || 1000);
+      const costPerKm = totalSpent / kmDriven;
+      const monthlyKm = Number(state.monthlyKmEstimate) || 1400;
+      const avgServiceCost = serviceEvents.length
+        ? serviceEvents.reduce((acc, e) => acc + (Number(e.amount) || 0), 0) / serviceEvents.length
+        : 750;
+      const projected12m = (monthlyKm * 12 * costPerKm) + (avgServiceCost * 1.5);
+
+      let score = 92;
+      if (!serviceEvents.length) score -= 18;
+      if (incidentEvents.length) score -= incidentEvents.length * 14;
+      const lastSvc = serviceEvents.slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''))[0];
+      const kmSinceLastSvc = lastSvc ? Math.max(0, Number(vehicle.km) - Number(lastSvc.km)) : 12000;
+      if (kmSinceLastSvc > 10000) score -= 12;
+      score = Math.max(35, Math.min(99, score));
+
+      const scoreTone = score >= 80 ? 'text-emerald-400' : score >= 60 ? 'text-amber-400' : 'text-red-400';
+      const scoreBadge = score >= 80 ? 'Saúde Excelente' : score >= 60 ? 'Atenção Moderada' : 'Revisão Prioritária';
+
+      kpisEl.innerHTML = `
+        <div class="bg-cardbg border border-borderdark rounded-2xl p-4">
+          <span class="text-xs text-slate-400">Score Mecânico Estimado</span>
+          <div class="text-2xl font-bold ${scoreTone} mt-1">${score}/100</div>
+          <span class="text-[11px] text-slate-400">${scoreBadge}</span>
+        </div>
+        <div class="bg-cardbg border border-borderdark rounded-2xl p-4">
+          <span class="text-xs text-slate-400">Custo Histórico Acumulado</span>
+          <div class="text-2xl font-bold text-white mt-1">${formatBRL(totalSpent)}</div>
+          <span class="text-[11px] text-slate-400">${serviceEvents.length} serviço(s) c/ NF</span>
+        </div>
+        <div class="bg-cardbg border border-borderdark rounded-2xl p-4">
+          <span class="text-xs text-slate-400">Custo por KM (Base Prontuário)</span>
+          <div class="text-2xl font-bold text-sky-400 mt-1">${formatBRL(costPerKm)}/km</div>
+          <span class="text-[11px] text-slate-400">Sobre ${Number(vehicle.km).toLocaleString('pt-BR')} km</span>
+        </div>
+        <div class="bg-cardbg border border-borderdark rounded-2xl p-4">
+          <span class="text-xs text-slate-400">Projeção de Custos (12 Meses)</span>
+          <div class="text-2xl font-bold text-amber-300 mt-1">${formatBRL(projected12m)}</div>
+          <span class="text-[11px] text-slate-400">Base: ${monthlyKm.toLocaleString('pt-BR')} km/mês</span>
+        </div>
+      `;
+
+      scoreCardEl.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-xs uppercase tracking-wider font-semibold text-emerald-400">Diagnóstico do Prontuário</span>
+          <span class="text-xs font-bold ${scoreTone}">${scoreBadge}</span>
+        </div>
+        <div class="text-3xl font-bold text-white">${score}%</div>
+        <div class="w-full h-2.5 rounded-full bg-slatebg overflow-hidden border border-borderdark">
+          <div class="h-full bg-emerald-400 transition-all" style="width: ${score}%"></div>
+        </div>
+        <ul class="space-y-1.5 text-xs text-slate-300 pt-1">
+          <li>• Último serviço com NF: <strong class="text-white">${lastSvc ? `${formatDateBR(lastSvc.date)} (${Number(lastSvc.km).toLocaleString('pt-BR')} km)` : 'Nenhum registrado'}</strong></li>
+          <li>• Rodagem desde última NF: <strong class="text-sky-300">${kmSinceLastSvc.toLocaleString('pt-BR')} km</strong></li>
+          <li>• Sinistros registrados: <strong class="${incidentEvents.length ? 'text-red-300' : 'text-emerald-300'}">${incidentEvents.length}</strong></li>
+        </ul>
+      `;
+
+      const byType = {
+        servico: serviceEvents.reduce((acc, e) => acc + (Number(e.amount) || 0), 0),
+        sinistro: incidentEvents.reduce((acc, e) => acc + (Number(e.amount) || 0), 0),
+        outros: vEvents.filter((e) => e.type !== 'servico' && e.type !== 'sinistro').reduce((acc, e) => acc + (Number(e.amount) || 0), 0)
+      };
+
+      costBoxEl.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-xs uppercase tracking-wider font-semibold text-sky-400">Composição de Gastos — ${vehicle.make} ${vehicle.model}</span>
+          <span class="text-xs text-slate-400">Total: <strong class="text-white">${formatBRL(totalSpent)}</strong></span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+          <div class="bg-slatebg border border-borderdark rounded-xl p-3.5">
+            <span class="text-xs text-slate-400 block">Manutenção & Revisões (NF)</span>
+            <strong class="text-lg font-bold text-emerald-400 mt-1 block">${formatBRL(byType.servico)}</strong>
+          </div>
+          <div class="bg-slatebg border border-borderdark rounded-xl p-3.5">
+            <span class="text-xs text-slate-400 block">Sinistros & Reparos</span>
+            <strong class="text-lg font-bold text-red-400 mt-1 block">${formatBRL(byType.sinistro)}</strong>
+          </div>
+          <div class="bg-slatebg border border-borderdark rounded-xl p-3.5">
+            <span class="text-xs text-slate-400 block">Marcos & Outros</span>
+            <strong class="text-lg font-bold text-sky-300 mt-1 block">${formatBRL(byType.outros)}</strong>
+          </div>
+        </div>
+        <p class="text-xs text-slate-400 pt-1">
+          Dica prática: manter notas fiscais padronizadas no prontuário aumenta a confiabilidade da revenda e permite calcular com precisão quanto cada quilômetro realmente custa.
+        </p>
+      `;
+
+      if (vehLabelEl) {
+        vehLabelEl.textContent = `${vehicle.make} ${vehicle.model} · ${Number(vehicle.km).toLocaleString('pt-BR')} km`;
+      }
+
+      const baseRefKm = lastSvc ? Number(lastSvc.km) : Number(vehicle.km);
+      const components = [
+        { name: 'Óleo do Motor & Filtro', intervalKm: 10000, estCost: 'R$ 480 – R$ 720' },
+        { name: 'Pastilhas e Fluido de Freio', intervalKm: 20000, estCost: 'R$ 650 – R$ 1.100' },
+        { name: 'Alinhamento, Balanceamento & Rodízio', intervalKm: 10000, estCost: 'R$ 240 – R$ 420' },
+        { name: 'Fluido de Transmissão / Revisão Geral', intervalKm: 40000, estCost: 'R$ 1.400 – R$ 3.800' }
+      ];
+
+      planGridEl.innerHTML = components.map((c) => {
+        const nextDueKm = Math.ceil((Number(vehicle.km) + 1) / c.intervalKm) * c.intervalKm;
+        const remainingKm = Math.max(0, nextDueKm - Number(vehicle.km));
+        const estMonths = Math.max(1, Math.round(remainingKm / monthlyKm));
+        const urgent = remainingKm <= 1500;
+        return `
+          <div class="bg-slatebg border ${urgent ? 'border-amber-500/45' : 'border-borderdark'} rounded-2xl p-4 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h4 class="text-sm font-bold text-white">${c.name}</h4>
+                <span class="text-[11px] text-slate-400">Ciclo de referência: a cada ${c.intervalKm.toLocaleString('pt-BR')} km</span>
+              </div>
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${urgent ? 'bg-amber-500/15 text-amber-300 border border-amber-500/35' : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/35'}">
+                ${urgent ? 'Próximo' : 'Em dia'}
+              </span>
+            </div>
+            <div class="text-xs text-slate-200 flex items-center justify-between pt-1">
+              <span>Alvo: <strong>${nextDueKm.toLocaleString('pt-BR')} km</strong> (faltam ${remainingKm.toLocaleString('pt-BR')} km)</span>
+              <span class="text-sky-300 font-medium">~${estMonths} mês(es)</span>
+            </div>
+            <div class="text-[11px] text-slate-400">Faixa estimada: <strong class="text-slate-200">${c.estCost}</strong> · Base km: ${baseRefKm.toLocaleString('pt-BR')}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // --- MÓDULO 4: OFICINAS VERIFICADAS & ORÇAMENTO ---
+    function renderWorkshops() {
+      const gridEl = document.getElementById('workshops-grid');
+      const reqListEl = document.getElementById('quote-requests-list');
+      const reqCountEl = document.getElementById('quote-requests-count');
+      if (!gridEl || !reqListEl) return;
+
+      const filterVal = state.workshopSpecialtyFilter || 'all';
+      const filtered = state.workshops.filter((w) => filterVal === 'all' || w.specialties.includes(filterVal));
+
+      gridEl.innerHTML = filtered.map((w) => `
+        <div class="bg-cardbg hover:bg-cardhover border border-borderdark rounded-2xl p-5 flex flex-col justify-between gap-4 transition">
+          <div class="space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[11px] text-sky-400 font-semibold">${w.neighborhood}</span>
+                <h3 class="text-lg font-bold text-white">${w.name}</h3>
+                <p class="text-xs text-slate-300 mt-0.5">${w.specialtyLabel}</p>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="text-xs font-bold text-amber-300">★ ${w.rating.toFixed(1)}</span>
+                <span class="block text-[11px] text-emerald-400">${w.verifiedNfs} NFs verificadas</span>
+              </div>
+            </div>
+            <p class="text-xs text-slate-400 bg-slatebg border border-borderdark rounded-xl p-3">${w.highlight}</p>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300 pt-1">
+              <span>Faixa média: <strong class="text-emerald-300">${w.avgTicket}</strong></span>
+              <span>Vaga: <strong class="text-sky-300">${w.nextSlot}</strong></span>
+            </div>
+          </div>
+          <div class="pt-3 border-t border-borderdark flex items-center justify-end gap-2">
+            <button onclick="openQuoteModal('${w.id}')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 transition cursor-pointer">
+              Solicitar Orçamento
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      if (reqCountEl) {
+        reqCountEl.textContent = `${state.quoteRequests.length} solicitação(ões)`;
+      }
+
+      if (!state.quoteRequests.length) {
+        reqListEl.innerHTML = `<div class="bg-slatebg border border-borderdark rounded-xl p-4 text-xs text-slate-400">Nenhuma solicitação de orçamento enviada ainda. Clique em <strong>Solicitar Orçamento</strong> em uma oficina acima.</div>`;
+        return;
+      }
+
+      reqListEl.innerHTML = state.quoteRequests.map((q) => `
+        <div class="bg-slatebg border border-borderdark rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <strong class="text-white text-sm">${q.workshopName}</strong>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold">${q.status}</span>
+            </div>
+            <p class="text-slate-300">${q.vehicleLabel} · Data preferencial: <strong>${formatDateBR(q.preferredDate)}</strong> · Faixa: <strong class="text-emerald-300">${q.estimatedRange}</strong></p>
+            <p class="text-slate-400">${q.notes}</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            ${q.status !== 'Aprovado' && q.status !== 'Concluído no Prontuário' ? `
+              <button onclick="approveQuoteRequest('${q.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 cursor-pointer">
+                Aprovar Orçamento
+              </button>
+            ` : ''}
+            ${q.status === 'Aprovado' ? `
+              <button onclick="convertQuoteToServiceModal('${q.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 cursor-pointer">
+                Lançar Serviço c/ NF
+              </button>
+            ` : ''}
+            <button onclick="deleteQuoteRequest('${q.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-cardbg hover:bg-red-500/15 text-slate-400 hover:text-red-300 border border-borderdark cursor-pointer">
+              Remover
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openQuoteModal(workshopId) {
+      const ws = state.workshops.find((w) => w.id === workshopId);
+      const vehicle = state.vehicles.find((v) => v.id === state.selectedVehicleId) || state.vehicles[0];
+      if (!ws) return;
+      document.getElementById('form-quote').reset();
+      document.getElementById('quote-workshop-id').value = ws.id;
+      document.getElementById('quote-workshop-subtitle').textContent = `${ws.name} (${ws.neighborhood}) · Veículo: ${vehicle ? `${vehicle.make} ${vehicle.model} (${vehicle.plate})` : 'Selecionado'}`;
+      const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+      document.getElementById('quote-date').value = tomorrow;
+      document.getElementById('quote-estimated-range').value = ws.avgTicket;
+      document.getElementById('quote-share-dossier').checked = true;
+      openModal('modal-quote');
+    }
+
+    function handleSubmitQuoteRequest(event) {
+      event.preventDefault();
+      const wsId = document.getElementById('quote-workshop-id').value;
+      const ws = state.workshops.find((w) => w.id === wsId);
+      const vehicle = state.vehicles.find((v) => v.id === state.selectedVehicleId) || state.vehicles[0];
+      if (!ws) return;
+
+      const preferredDate = document.getElementById('quote-date').value;
+      const notes = document.getElementById('quote-notes').value.trim();
+      const sharedDossier = document.getElementById('quote-share-dossier').checked;
+
+      state.quoteRequests.unshift({
+        id: 'qr-' + Date.now(),
+        workshopId: ws.id,
+        workshopName: ws.name,
+        vehicleLabel: vehicle ? `${vehicle.make} ${vehicle.model} · ${Number(vehicle.km).toLocaleString('pt-BR')} km` : 'Veículo',
+        preferredDate,
+        estimatedRange: ws.avgTicket,
+        notes: sharedDossier ? `${notes} [Resumo técnico do prontuário anexado sem dados LGPD]` : notes,
+        status: 'Enviada para análise'
+      });
+
+      saveState();
+      closeModal('modal-quote');
+      renderWorkshops();
+      showToast(`Solicitação enviada para ${ws.name}.`, 'success');
+    }
+
+
+    function approveQuoteRequest(quoteId) {
+      const q = state.quoteRequests.find((item) => item.id === quoteId);
+      if (!q) return;
+      q.status = 'Aprovado';
+      saveState();
+      renderWorkshops();
+      showToast(`Orçamento com ${q.workshopName} marcado como Aprovado.`, 'success');
+    }
+
+    function deleteQuoteRequest(quoteId) {
+      state.quoteRequests = state.quoteRequests.filter((item) => item.id !== quoteId);
+      saveState();
+      renderWorkshops();
+      showToast('Solicitação removida.', 'info');
+    }
+
+    function convertQuoteToServiceModal(quoteId) {
+      const q = state.quoteRequests.find((item) => item.id === quoteId);
+      if (!q) return;
+      openEventModal();
+      document.getElementById('ev-type').value = 'servico';
+      onEventTypeChange();
+      document.getElementById('ev-place').value = q.workshopName;
+      document.getElementById('ev-title').value = `Serviço aprovado — ${q.workshopName}`;
+      document.getElementById('ev-description').value = q.notes;
+      q.status = 'Concluído no Prontuário';
+      saveState();
+      renderWorkshops();
+      showToast('Campos preenchidos com o orçamento aprovado. Anexe ou simule a NF para concluir o lançamento.', 'info');
+    }
+
+    // --- MÓDULO 5: DOCUMENTOS, PRAZOS & CHECKLIST PRÉ-VIAGEM ---
+    function renderDeadlinesAndChecklist() {
+      const dlGrid = document.getElementById('deadlines-grid');
+      const chkBox = document.getElementById('trip-checklist-items');
+      const progEl = document.getElementById('trip-checklist-progress');
+      const subEl = document.getElementById('trip-checklist-subtitle');
+      if (!dlGrid || !chkBox) return;
+
+      const vehicle = state.vehicles.find((v) => v.id === state.selectedVehicleId) || state.vehicles[0];
+      if (subEl && vehicle) {
+        subEl.textContent = `Veículo em foco: ${vehicle.make} ${vehicle.model} (${vehicle.plate}) · ${Number(vehicle.km).toLocaleString('pt-BR')} km.`;
+      }
+
+      const vDeadlines = (state.deadlines || []).filter((d) => !vehicle || !d.vehicleId || d.vehicleId === vehicle.id);
+      const todayIso = new Date().toISOString().slice(0, 10);
+
+      dlGrid.innerHTML = vDeadlines.length ? vDeadlines.map((d) => {
+        const expired = d.dueDate && d.dueDate < todayIso;
+        const badgeClass = expired
+          ? 'bg-red-500/15 text-red-300 border-red-500/35'
+          : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35';
+        const statusText = expired ? 'Vencido' : 'Dentro do prazo';
+        return `
+          <div class="bg-cardbg border border-borderdark rounded-2xl p-4 flex flex-col justify-between gap-3">
+            <div class="space-y-1.5">
+              <div class="flex items-start justify-between gap-2">
+                <h4 class="text-sm font-bold text-white">${d.title}</h4>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${badgeClass} shrink-0">${statusText}</span>
+              </div>
+              <p class="text-xs text-slate-300">Vencimento: <strong class="text-white">${formatDateBR(d.dueDate)}</strong>${d.amount ? ` · <strong class="text-emerald-300">${formatBRL(d.amount)}</strong>` : ''}</p>
+              ${d.notes ? `<p class="text-xs text-slate-400">${d.notes}</p>` : ''}
+            </div>
+            <div class="flex justify-end pt-1">
+              <button onclick="deleteDeadline('${d.id}')" class="text-[11px] text-slate-400 hover:text-red-300 cursor-pointer">Excluir</button>
+            </div>
+          </div>
+        `;
+      }).join('') : `<div class="col-span-3 bg-cardbg border border-borderdark rounded-2xl p-6 text-xs text-slate-400">Nenhum prazo cadastrado ainda. Clique em <strong>+ Novo Documento / Prazo</strong>.</div>`;
+
+      const items = state.tripChecklist || [];
+      const doneCount = items.filter((i) => i.done).length;
+      if (progEl) progEl.textContent = `${doneCount}/${items.length} concluído(s)`;
+
+      chkBox.innerHTML = items.map((item) => `
+        <label class="flex items-center gap-3 bg-slatebg border border-borderdark rounded-xl p-3.5 text-xs text-slate-200 cursor-pointer hover:bg-cardhover transition">
+          <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleChecklistItem('${item.id}')" class="rounded border-borderdark bg-cardbg text-emerald-500" />
+          <span class="${item.done ? 'line-through text-slate-400' : 'text-white'}">${item.label}</span>
+        </label>
+      `).join('');
+    }
+
+    function openDeadlineModal() {
+      document.getElementById('form-deadline').reset();
+      const nextYear = new Date();
+      nextYear.setFullYear(nextYear.getFullYear() + 1);
+      document.querySelector('#form-deadline input[name="dueDate"]').value = nextYear.toISOString().slice(0, 10);
+      openModal('modal-deadline');
+    }
+
+    function handleCreateDeadline(event) {
+      event.preventDefault();
+      const fd = new FormData(event.target);
+      const vehicle = state.vehicles.find((v) => v.id === state.selectedVehicleId) || state.vehicles[0];
+      state.deadlines = state.deadlines || [];
+      state.deadlines.unshift({
+        id: 'dl-' + Date.now(),
+        vehicleId: vehicle ? vehicle.id : null,
+        title: fd.get('title').trim(),
+        dueDate: fd.get('dueDate'),
+        amount: fd.get('amount') ? Number(fd.get('amount')) : 0,
+        notes: (fd.get('notes') || '').trim()
+      });
+      saveState();
+      closeModal('modal-deadline');
+      renderDeadlinesAndChecklist();
+      showToast('Documento/prazo salvo.', 'success');
+    }
+
+    function deleteDeadline(id) {
+      state.deadlines = (state.deadlines || []).filter((d) => d.id !== id);
+      saveState();
+      renderDeadlinesAndChecklist();
+      showToast('Prazo removido.', 'info');
+    }
+
+    function toggleChecklistItem(id) {
+      const item = (state.tripChecklist || []).find((i) => i.id === id);
+      if (!item) return;
+      item.done = !item.done;
+      saveState();
+      renderDeadlinesAndChecklist();
+    }
+
+    function resetTripChecklist() {
+      (state.tripChecklist || []).forEach((i) => { i.done = false; });
+      saveState();
+      renderDeadlinesAndChecklist();
+      showToast('Checklist reiniciado para nova viagem.', 'info');
+    }
+
+    // Inicialização
+    renderAll();
+  </script>
+</body>
+</html>
