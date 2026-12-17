@@ -419,6 +419,28 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="garage-kpis"></div>
       <div id="vehicles-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
 
+      
+      <div id="pre-buy-lookup-card" class="bg-cardbg border border-borderdark rounded-2xl p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-base sm:text-lg font-bold text-white">Prontuário Único Gratuito (Consulta Aberta · LGPD)</h2>
+              <span class="lgpd-badge-tag">Foco no veículo · Sem expor dados pessoais</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">Histórico contínuo e gratuito do veículo com resumo executivo, linha do tempo técnica filtrável e impressão em PDF — preservando privacidade sob a LGPD mesmo sem transação comercial.</p>
+          </div>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input id="lookup-plate-input" type="text" placeholder="Digite a placa para abrir o prontuário (ex.: QTX-4B18 ou PWE-8A90)..." class="flex-1 bg-slatebg border border-borderdark rounded-xl px-3.5 py-2 text-sm text-white uppercase focus:outline-none focus:border-sky-400" />
+          <button type="button" onclick="runPreBuyLookup()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 transition cursor-pointer">
+            Abrir Prontuário Único
+          </button>
+        </div>
+        <div id="pre-buy-lookup-result" class="text-xs text-slate-400 bg-slatebg/70 border border-borderdark rounded-xl p-4">
+          Digite uma placa para visualizar o prontuário técnico completo do veículo (odômetro, serviços comprovados por NF, sinistros, ciclos de posse e linha do tempo pública com tarja LGPD).
+        </div>
+      </div>
+
       <div class="bg-cardbg border border-borderdark rounded-2xl p-5 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
@@ -445,15 +467,11 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <button onclick="exportVehicleDossierJson()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-cardhover hover:bg-slate-800 text-slate-200 border border-borderdark transition cursor-pointer">
-            Exportar JSON
-          </button>
-          <button onclick="document.getElementById('import-dossier-file').click()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-cardhover hover:bg-slate-800 text-sky-300 border border-borderdark transition cursor-pointer">
-            Importar JSON
-          </button>
-          <input id="import-dossier-file" type="file" accept=".json,application/json" onchange="handleImportVehicleDossierJson(event)" class="hidden" />
           <button onclick="openTransferModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 transition cursor-pointer">
             Transferir Posse
+          </button>
+          <button onclick="printVehicleDossierPdf()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-cardhover hover:bg-slate-800 text-sky-300 border border-borderdark transition cursor-pointer">
+            Imprimir PDF
           </button>
           <button onclick="openEventModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 transition cursor-pointer">
             + Registrar Evento
@@ -594,9 +612,85 @@
 
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 pt-1 border-t border-borderdark/70">
           <span id="workshop-results-summary">Exibindo oficinas verificadas</span>
-          <button type="button" onclick="resetWorkshopFilters()" class="text-sky-400 hover:underline font-medium cursor-pointer">
-            Limpar filtros
-          </button>
+          <div class="flex items-center gap-3">
+            <button type="button" onclick="togglePartnerWorkshopForm()" class="text-emerald-400 hover:underline font-semibold cursor-pointer">
+              + Cadastrar Oficina &amp; Serviços
+            </button>
+            <button type="button" onclick="resetWorkshopFilters()" class="text-sky-400 hover:underline font-medium cursor-pointer">
+              Limpar filtros
+            </button>
+          </div>
+        </div>
+
+        <div id="partner-workshop-panel" class="hidden bg-slatebg border border-emerald-500/30 rounded-2xl p-4 space-y-4">
+          <div class="flex items-center justify-between gap-2 border-b border-borderdark pb-2.5">
+            <div>
+              <h3 class="text-sm font-bold text-white">Cadastro de Oficina &amp; Catálogo de Serviços</h3>
+              <p class="text-[11px] text-slate-400">Cadastre a oficina e adicione serviços com valor fixo, faixa estimada ou sob avaliação (opcional).</p>
+            </div>
+            <button type="button" onclick="togglePartnerWorkshopForm(false)" class="text-xs text-slate-400 hover:text-white cursor-pointer">Fechar</button>
+          </div>
+
+          <form id="form-partner-workshop" onsubmit="handleRegisterPartnerWorkshop(event)" class="space-y-3 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-slate-300 font-medium mb-1">Nome da Oficina *</label>
+                <input id="pw-name" required placeholder="Ex.: Oficina do Vale" class="w-full bg-cardbg border border-borderdark rounded-xl px-3 py-2 text-white" />
+              </div>
+              <div>
+                <label class="block text-slate-300 font-medium mb-1">Bairro / Cidade *</label>
+                <input id="pw-neighborhood" required placeholder="Ex.: Coqueiros · Florianópolis/SC" class="w-full bg-cardbg border border-borderdark rounded-xl px-3 py-2 text-white" />
+              </div>
+              <div>
+                <label class="block text-slate-300 font-medium mb-1">Especialidade Principal</label>
+                <select id="pw-specialty" class="w-full bg-cardbg border border-borderdark rounded-xl px-3 py-2 text-white">
+                  <option value="revisao">Revisão &amp; Motor</option>
+                  <option value="cambio">Câmbio CVT / Automático</option>
+                  <option value="freios">Freios &amp; Suspensão</option>
+                  <option value="diagnostico">Scanner &amp; Eletrônica</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-slate-300 font-medium mb-1">Marcas Atendidas (separadas por vírgula)</label>
+                <input id="pw-brands" placeholder="Ex.: Nissan, Toyota, Honda" class="w-full bg-cardbg border border-borderdark rounded-xl px-3 py-2 text-white" />
+              </div>
+              <div>
+                <label class="block text-slate-300 font-medium mb-1">Destaque / Garantia / NF</label>
+                <input id="pw-highlight" placeholder="Ex.: Emite NF-e e oferece 6 meses de garantia" class="w-full bg-cardbg border border-borderdark rounded-xl px-3 py-2 text-white" />
+              </div>
+            </div>
+
+            <div class="bg-cardbg border border-borderdark rounded-xl p-3 space-y-2.5">
+              <div class="font-semibold text-sky-300">Serviço Inicial do Catálogo (Preço Opcional)</div>
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+                <div class="sm:col-span-2">
+                  <label class="block text-slate-300 mb-1">Nome do Serviço *</label>
+                  <input id="pw-srv-name" required placeholder="Ex.: Troca de óleo e filtros" class="w-full bg-slatebg border border-borderdark rounded-xl px-3 py-1.5 text-white" />
+                </div>
+                <div>
+                  <label class="block text-slate-300 mb-1">Tipo de Valor</label>
+                  <select id="pw-srv-mode" onchange="onPartnerPriceModeChange()" class="w-full bg-slatebg border border-borderdark rounded-xl px-2.5 py-1.5 text-white">
+                    <option value="fixed">Valor / A partir de (R$)</option>
+                    <option value="range">Faixa estimada (R$)</option>
+                    <option value="quote">Sob avaliação (sem preço)</option>
+                  </select>
+                </div>
+                <div id="pw-srv-price-box">
+                  <label id="pw-srv-price-label" class="block text-slate-300 mb-1">Valor (R$)</label>
+                  <input id="pw-srv-price" placeholder="Ex.: 380 ou 350 - 520" class="w-full bg-slatebg border border-borderdark rounded-xl px-3 py-1.5 text-white" />
+                </div>
+              </div>
+            </div>
+
+            <div class="flex justify-end gap-2">
+              <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 cursor-pointer">
+                Salvar Oficina no Catálogo
+              </button>
+            </div>
+          </form>
         </div>
       </div>
 
@@ -3492,6 +3586,254 @@
     }
 
     applyThemeMode(getSavedTheme());
+
+
+    function printVehicleDossierPdf() {
+      const vehicle = state.vehicles.find((v) => v.id === state.selectedVehicleId) || state.vehicles[0];
+      if (!vehicle) {
+        showToast('Selecione um veículo para imprimir o prontuário.', 'error');
+        return;
+      }
+      const vEvents = state.events
+        .filter((e) => e.vehicleId === vehicle.id)
+        .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.km - a.km));
+      const totalSpent = vEvents.reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
+
+      const rowsHtml = vEvents.length ? vEvents.map((ev) => `
+        <tr>
+          <td style="padding:8px;border-bottom:1px solid #e2e8f0;">${formatDateBR(ev.date)}</td>
+          <td style="padding:8px;border-bottom:1px solid #e2e8f0;">${Number(ev.km).toLocaleString('pt-BR')} km</td>
+          <td style="padding:8px;border-bottom:1px solid #e2e8f0;">${ev.type.toUpperCase()}</td>
+          <td style="padding:8px;border-bottom:1px solid #e2e8f0;"><strong>${ev.title}</strong><br/><span style="color:#475569;">${ev.description || ''}</span></td>
+          <td style="padding:8px;border-bottom:1px solid #e2e8f0;text-align:right;">${ev.amount ? formatBRL(ev.amount) : '—'}</td>
+        </tr>
+      `).join('') : `<tr><td colspan="5" style="padding:12px;text-align:center;color:#64748b;">Nenhum evento registrado para este veículo.</td></tr>`;
+
+      const win = window.open('', '_blank', 'width=900,height=700');
+      if (!win) {
+        showToast('Permita pop-ups para abrir a visualização de impressão/PDF.', 'error');
+        return;
+      }
+      win.document.write(`
+        <!DOCTYPE html>
+        <html lang="pt-BR">
+        <head>
+          <meta charset="UTF-8" />
+          <title>Prontuário PDF — ${vehicle.make} ${vehicle.model} (${vehicle.plate})</title>
+          <style>
+            body { font-family: Arial, sans-serif; color: #0f172a; margin: 28px; }
+            h1 { margin: 0 0 6px; font-size: 22px; }
+            .meta { color: #475569; font-size: 13px; margin-bottom: 18px; }
+            .summary { display: flex; gap: 16px; margin-bottom: 20px; }
+            .box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px 16px; flex: 1; }
+            table { width: 100%; border-collapse: collapse; font-size: 12px; }
+            th { text-align: left; background: #f1f5f9; padding: 8px; border-bottom: 2px solid #cbd5e1; }
+            @media print { .no-print { display: none; } }
+          </style>
+        </head>
+        <body>
+          <div class="no-print" style="margin-bottom:16px;">
+            <button onclick="window.print()" style="padding:8px 14px;background:#0284c7;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:bold;">Salvar como PDF / Imprimir</button>
+          </div>
+          <h1>GaragemID — Prontuário Veicular</h1>
+          <div class="meta">${vehicle.make} ${vehicle.model} (${vehicle.year}) · Placa: <strong>${vehicle.plate}</strong> · Odômetro atual: <strong>${Number(vehicle.km).toLocaleString('pt-BR')} km</strong></div>
+          <div class="summary">
+            <div class="box"><div style="font-size:11px;color:#64748b;">Eventos no Histórico</div><div style="font-size:18px;font-weight:bold;">${vEvents.length}</div></div>
+            <div class="box"><div style="font-size:11px;color:#64748b;">Total Registrado</div><div style="font-size:18px;font-weight:bold;">${formatBRL(totalSpent)}</div></div>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Data</th><th>KM</th><th>Tipo</th><th>Registro &amp; Detalhes</th><th style="text-align:right;">Valor</th></tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </body>
+        </html>
+      `);
+      win.document.close();
+      setTimeout(() => { try { win.print(); } catch (e) {} }, 250);
+    }
+
+    function runPreBuyLookup() {
+      const inputEl = document.getElementById('lookup-plate-input');
+      const resEl = document.getElementById('pre-buy-lookup-result');
+      if (!inputEl || !resEl) return;
+      const qPlate = normalizePlate(inputEl.value);
+      if (!qPlate) {
+        resEl.innerHTML = `<span class="text-amber-300">Digite uma placa válida para abrir o prontuário único.</span>`;
+        return;
+      }
+      const veh = state.vehicles.find((v) => normalizePlate(v.plate) === qPlate);
+      if (!veh) {
+        resEl.innerHTML = `<div class="space-y-1"><strong class="text-white">Placa ${inputEl.value.toUpperCase()}</strong> — <span class="text-slate-400">Nenhum veículo encontrado na base local atual. Cadastre na garagem ou use uma placa de exemplo (QTX-4B18 / PWE-8A90).</span></div>`;
+        return;
+      }
+
+      const vEvs = state.events
+        .filter((e) => e.vehicleId === veh.id && !e.parentEventId)
+        .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.km - a.km));
+      const nfCount = vEvs.filter((e) => e.type === 'servico' && e.nfData).length;
+      const sinistroCount = vEvs.filter((e) => e.type === 'sinistro').length;
+      const cyclesCount = Array.isArray(veh.ownerships) ? veh.ownerships.length : 1;
+
+      const timelineRows = vEvs.length ? vEvs.slice(0, 5).map((ev) => `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 bg-slatebg border border-borderdark rounded-lg px-3 py-2">
+          <div>
+            <span class="font-semibold text-white">${ev.title}</span>
+            <span class="text-[11px] text-slate-400 ml-2">${formatDateBR(ev.date)} · ${Number(ev.km).toLocaleString('pt-BR')} km</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            ${ev.type === 'servico' && ev.nfData ? `<span class="lgpd-badge-tag">NF verificada</span>` : `<span class="text-[11px] text-slate-400 uppercase">${ev.type}</span>`}
+          </div>
+        </div>
+      `).join('') : `<div class="text-slate-400 text-xs">Nenhum evento técnico registrado ainda.</div>`;
+
+      resEl.innerHTML = `
+        <div class="space-y-3.5">
+          <!-- Camada 1: Resumo executivo do veículo -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <strong class="text-white text-sm">${veh.make} ${veh.model} (${veh.year})</strong>
+              <span class="ml-2 font-mono text-sky-300">${veh.plate}</span>
+              <span class="ml-2 text-[11px] text-slate-400">${veh.spec || ''}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="lgpd-badge-tag">LGPD · Identidade do dono oculta</span>
+              <button type="button" onclick="state.selectedVehicleId='${veh.id}'; saveState(); printVehicleDossierPdf();" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-cardbg hover:bg-cardhover text-sky-300 border border-borderdark cursor-pointer">
+                Imprimir PDF
+              </button>
+              <button type="button" onclick="openVehicleDossier('${veh.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 cursor-pointer">
+                Ver Completo
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div class="bg-cardbg border border-borderdark rounded-lg p-2.5">
+              <span class="text-slate-400 block text-[11px]">Odômetro Atual</span>
+              <strong class="text-white">${Number(veh.km).toLocaleString('pt-BR')} km</strong>
+            </div>
+            <div class="bg-cardbg border border-borderdark rounded-lg p-2.5">
+              <span class="text-slate-400 block text-[11px]">Serviços c/ NF</span>
+              <strong class="text-emerald-400">${nfCount} comprovado(s)</strong>
+            </div>
+            <div class="bg-cardbg border border-borderdark rounded-lg p-2.5">
+              <span class="text-slate-400 block text-[11px]">Sinistros</span>
+              <strong class="${sinistroCount ? 'text-red-400' : 'text-sky-300'}">${sinistroCount} registro(s)</strong>
+            </div>
+            <div class="bg-cardbg border border-borderdark rounded-lg p-2.5">
+              <span class="text-slate-400 block text-[11px]">Ciclos de Posse</span>
+              <strong class="text-white">${cyclesCount} (nomes ocultos)</strong>
+            </div>
+          </div>
+
+          <!-- Camada 2: Linha do tempo técnica -->
+          <div class="space-y-1.5">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block">Linha do Tempo Técnica Recente</span>
+            <div class="space-y-1.5">${timelineRows}</div>
+          </div>
+
+          <!-- Camada 3: Privacidade LGPD -->
+          <p class="text-[11px] text-slate-400">Privacidade (LGPD): mesmo quando disponibilizado gratuitamente, o prontuário aberto exibe apenas o histórico técnico do veículo e tarja dados pessoais (CPF, nome privado, endereço e chaves fiscais).</p>
+        </div>
+      `;
+    }
+
+    function togglePartnerWorkshopForm(forceState) {
+      const panel = document.getElementById('partner-workshop-panel');
+      if (!panel) return;
+      const next = typeof forceState === 'boolean' ? forceState : panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !next);
+    }
+
+    function onPartnerPriceModeChange() {
+      const mode = document.getElementById('pw-srv-mode')?.value || 'fixed';
+      const box = document.getElementById('pw-srv-price-box');
+      const label = document.getElementById('pw-srv-price-label');
+      const input = document.getElementById('pw-srv-price');
+      if (!box || !label || !input) return;
+      if (mode === 'quote') {
+        box.classList.add('opacity-50');
+        input.disabled = true;
+        input.value = '';
+        label.textContent = 'Valor (Sob avaliação)';
+      } else if (mode === 'range') {
+        box.classList.remove('opacity-50');
+        input.disabled = false;
+        label.textContent = 'Faixa (ex.: 350 - 520)';
+      } else {
+        box.classList.remove('opacity-50');
+        input.disabled = false;
+        label.textContent = 'A partir de / Valor (R$)';
+      }
+    }
+
+    function formatPartnerServiceLabel(srvName, mode, rawPrice) {
+      const cleanPrice = (rawPrice || '').trim();
+      if (mode === 'quote' || !cleanPrice) {
+        return `${srvName} (Sob orçamento)`;
+      }
+      if (mode === 'range') {
+        return `${srvName} (R$ ${cleanPrice.replace(/^R\$\s*/i, '')})`;
+      }
+      const num = Number(cleanPrice.replace(',', '.'));
+      const formatted = !Number.isNaN(num) && num > 0 ? formatBRL(num) : `R$ ${cleanPrice.replace(/^R\$\s*/i, '')}`;
+      return `${srvName} (A partir de ${formatted})`;
+    }
+
+    function handleRegisterPartnerWorkshop(event) {
+      event.preventDefault();
+      const name = (document.getElementById('pw-name')?.value || '').trim();
+      const neighborhood = (document.getElementById('pw-neighborhood')?.value || '').trim();
+      const specialty = document.getElementById('pw-specialty')?.value || 'revisao';
+      const brandsRaw = (document.getElementById('pw-brands')?.value || '').trim();
+      const highlight = (document.getElementById('pw-highlight')?.value || '').trim();
+      const srvName = (document.getElementById('pw-srv-name')?.value || '').trim();
+      const srvMode = document.getElementById('pw-srv-mode')?.value || 'fixed';
+      const srvPrice = (document.getElementById('pw-srv-price')?.value || '').trim();
+
+      if (!name || !neighborhood || !srvName) {
+        showToast('Preencha nome da oficina, bairro/cidade e o serviço inicial.', 'error');
+        return;
+      }
+
+      const brands = brandsRaw
+        ? brandsRaw.split(',').map((b) => b.trim()).filter(Boolean)
+        : ['Nissan', 'Toyota', 'Honda', 'VW'];
+
+      const specLabels = {
+        revisao: 'Revisão Preventiva & Motor',
+        cambio: 'Câmbio CVT / Automático',
+        freios: 'Freios & Suspensão',
+        diagnostico: 'Scanner & Eletrônica'
+      };
+
+      const newWs = {
+        id: 'ws-' + Date.now(),
+        name,
+        segment: specLabels[specialty] || 'Mecânica & Manutenção',
+        neighborhood,
+        lat: Number(state.workshopUserLat || -27.5945) + 0.012,
+        lng: Number(state.workshopUserLng || -48.5735) + 0.014,
+        brands,
+        services: [formatPartnerServiceLabel(srvName, srvMode, srvPrice)],
+        specialties: [specialty],
+        specialtyLabel: specLabels[specialty] || 'Serviços Automotivos',
+        verifiedNfs: 0,
+        rating: 5.0,
+        nextSlot: 'Disponível · Agendar',
+        highlight: highlight || 'Oficina cadastrada no catálogo com emissão de NF e transparência de serviços.'
+      };
+
+      state.workshops.unshift(newWs);
+      state.selectedWorkshopMapId = newWs.id;
+      saveState();
+      document.getElementById('form-partner-workshop').reset();
+      onPartnerPriceModeChange();
+      togglePartnerWorkshopForm(false);
+      renderWorkshops();
+      showToast(`Oficina "${name}" adicionada ao catálogo.`, 'success');
+    }
 
     // Inicialização
     renderAll();
