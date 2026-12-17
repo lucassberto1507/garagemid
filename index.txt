@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GaragemID — Prontuário Veicular e Rede Automotiva</title>
+  <title>GaragemID — Prontuário Veicular</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -25,18 +25,42 @@
     };
   </script>
 <style>
-    /* Fallback CSS completo caso CDN tenha bloqueio ou demora */
     :root {
-      --bg: #0b0f17;
-      --card: #121826;
-      --card-2: #182032;
-      --border: #222c42;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --emerald: #10b981;
-      --amber: #f59e0b;
-      --red: #ef4444;
+      --bg: #f5f5f7;
+      --surface: rgba(255, 255, 255, 0.82);
+      --card: #ffffff;
+      --card-2: #f9fafb;
+      --border: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.14);
+      --text: #1d1d1f;
+      --muted: #6e6e73;
+      --accent: #0071e3;
+      --accent-hover: #0077ed;
+      --emerald: #16a34a;
+      --amber: #d97706;
+      --red: #dc2626;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.06);
+      --shadow-lg: 0 24px 48px rgba(0, 0, 0, 0.14);
+    }
+
+    html.dark {
+      --bg: #0b0d10;
+      --surface: rgba(18, 21, 26, 0.78);
+      --card: #16191f;
+      --card-2: #1d2129;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #f5f5f7;
+      --muted: #98989d;
+      --accent: #2997ff;
+      --accent-hover: #40a9ff;
+      --emerald: #30d158;
+      --amber: #ff9f0a;
+      --red: #ff453a;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.55);
     }
 
     * {
@@ -48,9 +72,107 @@
       padding: 0;
       background-color: var(--bg);
       color: var(--text);
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Inter, system-ui, "Segoe UI", Roboto, sans-serif;
       line-height: 1.5;
       overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      letter-spacing: -0.011em;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Superfícies estilo Apple Clean */
+    header {
+      background-color: var(--surface) !important;
+      border-color: var(--border) !important;
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+    }
+
+    .bg-slatebg {
+      background-color: var(--bg) !important;
+    }
+
+    .bg-slatebg\/95, .bg-slatebg\/90 {
+      background-color: var(--surface) !important;
+    }
+
+    .bg-slatebg\/60, .bg-slatebg\/50 {
+      background-color: var(--card-2) !important;
+    }
+
+    .bg-cardbg {
+      background-color: var(--card) !important;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .bg-cardhover, .hover\:bg-cardhover:hover, .hover\:bg-slate-800:hover {
+      background-color: var(--card-2) !important;
+    }
+
+    .border-borderdark, .border-borderdark\/70, .border-borderdark\/80 {
+      border-color: var(--border) !important;
+    }
+
+    .rounded-2xl {
+      border-radius: 18px !important;
+    }
+
+    .rounded-xl {
+      border-radius: 12px !important;
+    }
+
+    /* Botão primário estilo Apple */
+    .bg-sky-500 {
+      background-color: var(--accent) !important;
+      color: #ffffff !important;
+    }
+    .hover\:bg-sky-400:hover {
+      background-color: var(--accent-hover) !important;
+    }
+    .text-sky-400, .text-sky-300 {
+      color: var(--accent) !important;
+    }
+    .bg-sky-500\/15 {
+      background-color: color-mix(in srgb, var(--accent) 12%, transparent) !important;
+    }
+    .border-sky-500\/30, .border-sky-500\/35 {
+      border-color: color-mix(in srgb, var(--accent) 28%, transparent) !important;
+    }
+
+    /* Adaptação de textos no modo claro */
+    html:not(.dark) .text-white {
+      color: #1d1d1f !important;
+    }
+    html:not(.dark) .text-slate-100,
+    html:not(.dark) .text-slate-200 {
+      color: #1d1d1f !important;
+    }
+    html:not(.dark) .text-slate-300 {
+      color: #424245 !important;
+    }
+    html:not(.dark) .text-slate-400 {
+      color: #6e6e73 !important;
+    }
+    html:not(.dark) .text-slate-500 {
+      color: #86868b !important;
+    }
+    html:not(.dark) .text-emerald-400,
+    html:not(.dark) .text-emerald-300 {
+      color: #15803d !important;
+    }
+    html:not(.dark) .text-amber-400,
+    html:not(.dark) .text-amber-300 {
+      color: #b45309 !important;
+    }
+    html:not(.dark) .text-red-400,
+    html:not(.dark) .text-red-300,
+    html:not(.dark) .text-red-200 {
+      color: #b91c1c !important;
+    }
+    html:not(.dark) input,
+    html:not(.dark) select,
+    html:not(.dark) textarea {
+      color: #1d1d1f !important;
     }
 
     /* Trava rigorosa para ícones SVG */
@@ -84,28 +206,43 @@
       position: fixed;
       inset: 0;
       z-index: 50;
-      background: rgba(2, 6, 23, 0.78);
-      backdrop-filter: blur(4px);
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       align-items: center;
       justify-content: center;
       padding: 1rem;
       overflow-y: auto;
     }
 
+    html.dark .modal-backdrop {
+      background: rgba(0, 0, 0, 0.68);
+    }
+
     .modal-backdrop.open {
       display: flex;
     }
 
+    .modal-backdrop > div {
+      box-shadow: var(--shadow-lg);
+    }
+
     /* Tarja de privacidade / LGPD sólida (não reversível) */
     .lgpd-bar {
-      background: #05070c;
-      color: #05070c;
-      border-radius: 3px;
+      background: #1d1d1f;
+      color: #1d1d1f;
+      border-radius: 4px;
       padding: 0 6px;
       user-select: none;
-      border: 1px solid #1e293b;
+      border: 1px solid rgba(0, 0, 0, 0.25);
       font-weight: 700;
       letter-spacing: 0.04em;
+    }
+
+    html.dark .lgpd-bar {
+      background: #05070c;
+      color: #05070c;
+      border-color: #2c2c2e;
     }
 
     .lgpd-badge-tag {
@@ -113,12 +250,18 @@
       align-items: center;
       gap: 4px;
       font-size: 0.7rem;
-      padding: 2px 7px;
+      padding: 2px 8px;
       border-radius: 999px;
-      background: rgba(16, 185, 129, 0.14);
-      color: #34d399;
-      border: 1px solid rgba(16, 185, 129, 0.35);
+      background: rgba(22, 163, 74, 0.12);
+      color: #15803d;
+      border: 1px solid rgba(22, 163, 74, 0.28);
       font-weight: 600;
+    }
+
+    html.dark .lgpd-badge-tag {
+      background: rgba(48, 209, 88, 0.14);
+      color: #4ade80;
+      border-color: rgba(48, 209, 88, 0.32);
     }
 
     .custom-scroll::-webkit-scrollbar {
@@ -126,10 +269,10 @@
       height: 8px;
     }
     .custom-scroll::-webkit-scrollbar-track {
-      background: #0b0f17;
+      background: transparent;
     }
     .custom-scroll::-webkit-scrollbar-thumb {
-      background: #27344f;
+      background: var(--border-strong);
       border-radius: 999px;
     }
   </style>
@@ -148,7 +291,7 @@
         <div class="truncate">
           <div class="flex items-center gap-2">
             <span class="font-bold text-base sm:text-lg tracking-tight text-white">GaragemID</span>
-            <span class="text-[11px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 font-medium">v12 · Módulos 1–5</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 font-medium">v13 · Apple Clean</span>
           </div>
           <p class="text-xs text-slate-400 hidden sm:block truncate">Prontuário veicular verificável, transferência segura e rede automotiva</p>
         </div>
@@ -175,6 +318,10 @@
         </button>
         <button onclick="openRedeemModal()" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-cardbg hover:bg-cardhover text-emerald-300 border border-emerald-500/30 transition cursor-pointer">
           Resgatar Posse
+        </button>
+        <button onclick="toggleThemeMode()" id="theme-toggle-btn" title="Alternar entre Modo Claro e Modo Escuro" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-cardbg hover:bg-cardhover text-slate-200 border border-borderdark transition cursor-pointer shrink-0">
+          <span id="theme-toggle-icon">☀️</span>
+          <span id="theme-toggle-label" class="hidden sm:inline">Claro</span>
         </button>
       </nav>
     </div>
@@ -2844,6 +2991,35 @@
       renderDeadlinesAndChecklist();
       showToast('Checklist reiniciado para nova viagem.', 'info');
     }
+
+        const THEME_STORAGE_KEY = 'garagemid_theme_mode';
+
+    function getSavedTheme() {
+      try {
+        const saved = localStorage.getItem(THEME_STORAGE_KEY);
+        if (saved === 'light' || saved === 'dark') return saved;
+      } catch (e) {}
+      return 'dark';
+    }
+
+    function applyThemeMode(mode) {
+      const isDark = mode === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      const iconEl = document.getElementById('theme-toggle-icon');
+      const labelEl = document.getElementById('theme-toggle-label');
+      if (iconEl) iconEl.textContent = isDark ? '☀️' : '🌙';
+      if (labelEl) labelEl.textContent = isDark ? 'Claro' : 'Escuro';
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
+      } catch (e) {}
+    }
+
+    function toggleThemeMode() {
+      const currentlyDark = document.documentElement.classList.contains('dark');
+      applyThemeMode(currentlyDark ? 'light' : 'dark');
+    }
+
+    applyThemeMode(getSavedTheme());
 
     // Inicialização
     renderAll();
