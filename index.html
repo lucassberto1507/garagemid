@@ -291,7 +291,7 @@
         <div class="truncate">
           <div class="flex items-center gap-2">
             <span class="font-bold text-base sm:text-lg tracking-tight text-white">GaragemID</span>
-            <span class="text-[11px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 font-medium">v15 · Apple Clean</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 font-medium">v13 · Apple Clean</span>
           </div>
           <p class="text-xs text-slate-400 hidden sm:block truncate">Prontuário veicular verificável, transferência segura e rede automotiva</p>
         </div>
@@ -455,95 +455,23 @@
 
     <!-- ABA 4: OFICINAS -->
     <section id="tab-workshops" class="hidden space-y-6">
-      <div class="bg-cardbg border border-borderdark rounded-2xl p-5 space-y-4">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div>
-            <div class="flex items-center gap-2">
-              <h2 class="text-xl sm:text-2xl font-bold text-white">Oficinas Verificadas & Orçamento</h2>
-              <span class="text-[11px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 font-semibold">Módulo 4</span>
-            </div>
-            <p class="text-sm text-slate-400 mt-0.5">Filtre por especialidade, marca atendida, serviço, localização e raio de distância com visualização em mapa.</p>
+      <div class="bg-cardbg border border-borderdark rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-xl sm:text-2xl font-bold text-white">Oficinas Verificadas & Orçamento Transparente</h2>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 font-semibold">Módulo 4</span>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="useBrowserGeolocation()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slatebg hover:bg-cardhover text-sky-300 border border-borderdark transition cursor-pointer">
-              📍 Minha Localização
-            </button>
-            <button type="button" onclick="toggleWorkshopMap()" id="toggle-map-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slatebg hover:bg-cardhover text-slate-200 border border-borderdark transition cursor-pointer">
-              🗺️ Ocultar / Ver Mapa
-            </button>
-          </div>
+          <p class="text-sm text-slate-400 mt-0.5">Encontre oficinas com histórico real de NFs emitidas e solicite orçamento com resumo técnico.</p>
         </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-1">
-          <div class="lg:col-span-2">
-            <label class="block text-[11px] font-medium text-slate-400 mb-1">Busca rápida (oficina, serviço, marca ou bairro)</label>
-            <input id="workshop-search-input" type="search" oninput="onWorkshopFiltersChange()" placeholder="Ex.: CVT, Nissan, freios, Estreito..." class="w-full bg-slatebg border border-borderdark rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-sky-400" />
-          </div>
-
-          <div>
-            <label class="block text-[11px] font-medium text-slate-400 mb-1">Especialidade</label>
-            <select id="workshop-specialty-filter" onchange="onWorkshopFiltersChange()" class="w-full bg-slatebg border border-borderdark rounded-xl px-3 py-2 text-xs sm:text-sm text-white">
-              <option value="all">Todas especialidades</option>
-              <option value="revisao">Revisão & Motor</option>
-              <option value="cambio">Câmbio CVT / Automático</option>
-              <option value="freios">Freios & Suspensão</option>
-              <option value="diagnostico">Scanner & Eletrônica</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block text-[11px] font-medium text-slate-400 mb-1">Marca atendida</label>
-            <select id="workshop-brand-filter" onchange="onWorkshopFiltersChange()" class="w-full bg-slatebg border border-borderdark rounded-xl px-3 py-2 text-xs sm:text-sm text-white">
-              <option value="all">Todas as marcas</option>
-              <option value="Nissan">Nissan</option>
-              <option value="Mitsubishi">Mitsubishi</option>
-              <option value="Toyota">Toyota</option>
-              <option value="Honda">Honda</option>
-              <option value="Hyundai">Hyundai</option>
-              <option value="VW">VW</option>
-              <option value="Chevrolet">Chevrolet</option>
-              <option value="Jeep">Jeep</option>
-              <option value="Fiat">Fiat</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block text-[11px] font-medium text-slate-400 mb-1">Ponto de partida & Raio</label>
-            <div class="flex items-center gap-1.5">
-              <select id="workshop-location-preset" onchange="onWorkshopLocationPresetChange()" class="w-1/2 bg-slatebg border border-borderdark rounded-xl px-2.5 py-2 text-xs text-white">
-                <option value="estreito">Estreito</option>
-                <option value="centro">Centro Fpolis</option>
-                <option value="campinas">Campinas S.José</option>
-                <option value="custom" id="option-custom-location" disabled>GPS Atual</option>
-              </select>
-              <select id="workshop-radius-select" onchange="onWorkshopFiltersChange()" class="w-1/2 bg-slatebg border border-borderdark rounded-xl px-2.5 py-2 text-xs text-white">
-                <option value="5">Até 5 km</option>
-                <option value="10">Até 10 km</option>
-                <option value="15" selected>Até 15 km</option>
-                <option value="30">Até 30 km</option>
-                <option value="999">Qualquer raio</option>
-              </select>
-            </div>
-          </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="workshop-specialty-filter" onchange="renderWorkshops()" class="bg-slatebg border border-borderdark rounded-xl px-3 py-2 text-xs sm:text-sm text-white">
+            <option value="all">Todas especialidades</option>
+            <option value="revisao">Revisão & Motor</option>
+            <option value="cambio">Câmbio CVT / Automático</option>
+            <option value="freios">Freios & Suspensão</option>
+            <option value="diagnostico">Scanner & Eletrônica</option>
+          </select>
         </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 pt-1 border-t border-borderdark/70">
-          <span id="workshop-results-summary">Exibindo oficinas verificadas</span>
-          <button type="button" onclick="resetWorkshopFilters()" class="text-sky-400 hover:underline font-medium cursor-pointer">
-            Limpar filtros
-          </button>
-        </div>
-      </div>
-
-      <div id="workshop-map-panel" class="bg-cardbg border border-borderdark rounded-2xl p-5 space-y-3">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <h3 class="text-base font-bold text-white">Mapa de Proximidade & Raio de Busca</h3>
-            <p id="workshop-map-caption" class="text-xs text-slate-400">Clique em uma oficina no mapa ou no card para destacar a distância e rota.</p>
-          </div>
-          <span id="workshop-origin-badge" class="text-xs font-mono text-sky-300 bg-slatebg px-3 py-1 rounded-lg border border-borderdark"></span>
-        </div>
-        <div id="workshop-map-canvas" class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch"></div>
       </div>
 
       <div id="workshops-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
@@ -1108,15 +1036,6 @@
         timelineSearch: '',
         monthlyKmEstimate: 1400,
         workshopSpecialtyFilter: 'all',
-        workshopSearchQuery: '',
-        workshopBrandFilter: 'all',
-        workshopLocationPreset: 'estreito',
-        workshopCustomLocationLabel: '',
-        workshopUserLat: -27.5945,
-        workshopUserLng: -48.5735,
-        workshopRadiusKm: 15,
-        selectedWorkshopMapId: 'ws-estreito',
-        workshopMapOpen: true,
         deadlines: [
           {
             id: 'dl-1',
@@ -1153,50 +1072,38 @@
           {
             id: 'ws-estreito',
             name: 'Auto Center Estreito Ltda',
-            segment: 'Mecânica Geral & Revisão Preventiva',
             neighborhood: 'Estreito · Florianópolis/SC',
-            lat: -27.5945,
-            lng: -48.5735,
-            brands: ['Nissan', 'Toyota', 'Honda', 'Hyundai', 'VW'],
-            services: ['Troca de óleo e filtros', 'Revisão periódica', 'Pastilhas e discos', 'Higienização'],
             specialties: ['revisao', 'freios'],
             specialtyLabel: 'Revisão Preventiva, Óleo, Filtros & Freios',
             verifiedNfs: 148,
             rating: 4.9,
+            avgTicket: 'R$ 620 – R$ 1.150',
             nextSlot: 'Amanhã · 08h30',
-            highlight: 'Emite NF-e estruturada com histórico de peças, km e garantia.'
+            highlight: 'Emite NF-e estruturada com histórico de peças e km.'
           },
           {
             id: 'ws-tokyo',
             name: 'Tokyo Serviços Automotivos',
-            segment: 'Transmissão Automática / CVT & Diagnóstico',
             neighborhood: 'Campinas · São José/SC',
-            lat: -27.5815,
-            lng: -48.6152,
-            brands: ['Nissan', 'Mitsubishi', 'Toyota', 'Honda'],
-            services: ['Diálise de câmbio CVT', 'Scanner eletrônico', 'Revisão pesada', 'Arrefecimento'],
             specialties: ['cambio', 'revisao', 'diagnostico'],
             specialtyLabel: 'Câmbio CVT, Scanner & Revisões Pesadas',
             verifiedNfs: 212,
             rating: 4.8,
+            avgTicket: 'R$ 890 – R$ 4.800',
             nextSlot: 'Sexta · 14h00',
-            highlight: 'Especialista em câmbio CVT/automático e leitura técnica via scanner.'
+            highlight: 'Especialista em transmissão automática/CVT e diagnóstico eletrônico.'
           },
           {
             id: 'ws-ilhasul',
             name: 'Freios & Rodas Ilha Sul',
-            segment: 'Centro Automotivo — Freios, Suspensão & Rodas',
-            neighborhood: 'Saco dos Limões · Florianópolis/SC',
-            lat: -27.6148,
-            lng: -48.5458,
-            brands: ['Mitsubishi', 'Nissan', 'Chevrolet', 'Jeep', 'Fiat'],
-            services: ['Freios dianteiros/traseiros', 'Amortecedores e buchas', 'Alinhamento 3D', 'Balanceamento'],
+            neighborhood: 'Centro / Saco dos Limões · Florianópolis/SC',
             specialties: ['freios', 'diagnostico'],
             specialtyLabel: 'Freios, Suspensão, Alinhamento & Balanceamento',
             verifiedNfs: 96,
             rating: 4.7,
+            avgTicket: 'R$ 380 – R$ 1.450',
             nextSlot: 'Segunda · 09h00',
-            highlight: 'Inspeção de suspensão e freios com medição técnica antes do serviço.'
+            highlight: 'Medição de espessura de discos e pastilhas com laudo.'
           }
         ],
         quoteRequests: [],
@@ -1325,23 +1232,6 @@
       if (mkInput) mkInput.value = state.monthlyKmEstimate || 1400;
       const specSelect = document.getElementById('workshop-specialty-filter');
       if (specSelect) specSelect.value = state.workshopSpecialtyFilter || 'all';
-      const searchWs = document.getElementById('workshop-search-input');
-      if (searchWs) searchWs.value = state.workshopSearchQuery || '';
-      const brandWs = document.getElementById('workshop-brand-filter');
-      if (brandWs) brandWs.value = state.workshopBrandFilter || 'all';
-      const locPreset = document.getElementById('workshop-location-preset');
-      if (locPreset) {
-        const customOpt = document.getElementById('option-custom-location');
-        if (customOpt && state.workshopCustomLocationLabel) {
-          customOpt.disabled = false;
-          customOpt.textContent = state.workshopCustomLocationLabel;
-        }
-        locPreset.value = state.workshopLocationPreset || 'estreito';
-      }
-      const radSelect = document.getElementById('workshop-radius-select');
-      if (radSelect) radSelect.value = String(state.workshopRadiusKm || 15);
-      const mapPanel = document.getElementById('workshop-map-panel');
-      if (mapPanel) mapPanel.classList.toggle('hidden', state.workshopMapOpen === false);
       const searchInput = document.getElementById('timeline-search-input');
       if (searchInput) searchInput.value = state.timelineSearch || '';
       renderGarage();
@@ -2852,159 +2742,287 @@
       }).join('');
     }
 
-    // --- MÓDULO 4: OFICINAS VERIFICADAS, BUSCA, RAIO & MAPA ---
-    const LOCATION_PRESETS = {
-      estreito: { label: 'Estreito · Florianópolis', lat: -27.5945, lng: -48.5735 },
-      centro: { label: 'Centro · Florianópolis', lat: -27.5969, lng: -48.5495 },
-      campinas: { label: 'Campinas · São José', lat: -27.5815, lng: -48.6152 }
-    };
+    // --- MÓDULO 4: OFICINAS VERIFICADAS & ORÇAMENTO ---
+    function renderWorkshops() {
+      const gridEl = document.getElementById('workshops-grid');
+      const reqListEl = document.getElementById('quote-requests-list');
+      const reqCountEl = document.getElementById('quote-requests-count');
+      if (!gridEl || !reqListEl) return;
 
-    function computeDistanceKm(lat1, lon1, lat2, lon2) {
-      if ([lat1, lon1, lat2, lon2].some((n) => typeof n !== 'number' || Number.isNaN(n))) return 0;
-      const toRad = (deg) => (deg * Math.PI) / 180;
-      const R = 6371;
-      const dLat = toRad(lat2 - lat1);
-      const dLon = toRad(lon2 - lon1);
-      const a =
-        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
-      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-      return Number((R * c).toFixed(1));
-    }
+      const filterVal = state.workshopSpecialtyFilter || 'all';
+      const filtered = state.workshops.filter((w) => filterVal === 'all' || w.specialties.includes(filterVal));
 
-    function onWorkshopLocationPresetChange() {
-      const presetKey = document.getElementById('workshop-location-preset')?.value || 'estreito';
-      state.workshopLocationPreset = presetKey;
-      const preset = LOCATION_PRESETS[presetKey];
-      if (preset) {
-        state.workshopUserLat = preset.lat;
-        state.workshopUserLng = preset.lng;
+      gridEl.innerHTML = filtered.map((w) => `
+        <div class="bg-cardbg hover:bg-cardhover border border-borderdark rounded-2xl p-5 flex flex-col justify-between gap-4 transition">
+          <div class="space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[11px] text-sky-400 font-semibold">${w.neighborhood}</span>
+                <h3 class="text-lg font-bold text-white">${w.name}</h3>
+                <p class="text-xs text-slate-300 mt-0.5">${w.specialtyLabel}</p>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="text-xs font-bold text-amber-300">★ ${w.rating.toFixed(1)}</span>
+                <span class="block text-[11px] text-emerald-400">${w.verifiedNfs} NFs verificadas</span>
+              </div>
+            </div>
+            <p class="text-xs text-slate-400 bg-slatebg border border-borderdark rounded-xl p-3">${w.highlight}</p>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300 pt-1">
+              <span>Faixa média: <strong class="text-emerald-300">${w.avgTicket}</strong></span>
+              <span>Vaga: <strong class="text-sky-300">${w.nextSlot}</strong></span>
+            </div>
+          </div>
+          <div class="pt-3 border-t border-borderdark flex items-center justify-end gap-2">
+            <button onclick="openQuoteModal('${w.id}')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 transition cursor-pointer">
+              Solicitar Orçamento
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      if (reqCountEl) {
+        reqCountEl.textContent = `${state.quoteRequests.length} solicitação(ões)`;
       }
-      onWorkshopFiltersChange();
-    }
 
-    function useBrowserGeolocation() {
-      if (!navigator.geolocation) {
-        showToast('Geolocalização não disponível neste navegador. Usando ponto de referência selecionado.', 'info');
+      if (!state.quoteRequests.length) {
+        reqListEl.innerHTML = `<div class="bg-slatebg border border-borderdark rounded-xl p-4 text-xs text-slate-400">Nenhuma solicitação de orçamento enviada ainda. Clique em <strong>Solicitar Orçamento</strong> em uma oficina acima.</div>`;
         return;
       }
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          state.workshopUserLat = pos.coords.latitude;
-          state.workshopUserLng = pos.coords.longitude;
-          state.workshopLocationPreset = 'custom';
-          state.workshopCustomLocationLabel = 'GPS Atual';
-          const customOpt = document.getElementById('option-custom-location');
-          const locSelect = document.getElementById('workshop-location-preset');
-          if (customOpt) {
-            customOpt.disabled = false;
-            customOpt.textContent = 'GPS Atual';
-          }
-          if (locSelect) locSelect.value = 'custom';
-          onWorkshopFiltersChange();
-          showToast('Localização atual aplicada ao cálculo de distância e raio.', 'success');
-        },
-        () => {
-          showToast('Não foi possível obter sua localização atual. Você pode escolher um bairro de referência.', 'info');
-        }
-      );
+
+      reqListEl.innerHTML = state.quoteRequests.map((q) => `
+        <div class="bg-slatebg border border-borderdark rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <strong class="text-white text-sm">${q.workshopName}</strong>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold">${q.status}</span>
+            </div>
+            <p class="text-slate-300">${q.vehicleLabel} · Data preferencial: <strong>${formatDateBR(q.preferredDate)}</strong> · Faixa: <strong class="text-emerald-300">${q.estimatedRange}</strong></p>
+            <p class="text-slate-400">${q.notes}</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            ${q.status !== 'Aprovado' && q.status !== 'Concluído no Prontuário' ? `
+              <button onclick="approveQuoteRequest('${q.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 cursor-pointer">
+                Aprovar Orçamento
+              </button>
+            ` : ''}
+            ${q.status === 'Aprovado' ? `
+              <button onclick="convertQuoteToServiceModal('${q.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 cursor-pointer">
+                Lançar Serviço c/ NF
+              </button>
+            ` : ''}
+            <button onclick="deleteQuoteRequest('${q.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-cardbg hover:bg-red-500/15 text-slate-400 hover:text-red-300 border border-borderdark cursor-pointer">
+              Remover
+            </button>
+          </div>
+        </div>
+      `).join('');
     }
 
-    function toggleWorkshopMap() {
-      state.workshopMapOpen = state.workshopMapOpen === false ? true : false;
-      saveState();
-      const panel = document.getElementById('workshop-map-panel');
-      if (panel) panel.classList.toggle('hidden', !state.workshopMapOpen);
-    }
-
-    function selectWorkshopOnMap(workshopId) {
-      state.selectedWorkshopMapId = workshopId;
-      saveState();
-      renderWorkshops();
-    }
-
-    function onWorkshopFiltersChange() {
-      state.workshopSearchQuery = (document.getElementById('workshop-search-input')?.value || '');
-      state.workshopSpecialtyFilter = document.getElementById('workshop-specialty-filter')?.value || 'all';
-      state.workshopBrandFilter = document.getElementById('workshop-brand-filter')?.value || 'all';
-      state.workshopRadiusKm = Number(document.getElementById('workshop-radius-select')?.value || 15);
-      saveState();
-      renderWorkshops();
-    }
-
-    function resetWorkshopFilters() {
-      state.workshopSearchQuery = '';
-      state.workshopSpecialtyFilter = 'all';
-      state.workshopBrandFilter = 'all';
-      state.workshopLocationPreset = 'estreito';
-      state.workshopUserLat = LOCATION_PRESETS.estreito.lat;
-      state.workshopUserLng = LOCATION_PRESETS.estreito.lng;
-      state.workshopRadiusKm = 15;
-      saveState();
-      renderAll();
-      showToast('Filtros de oficinas redefinidos.', 'info');
-    }
-
-    function buildGoogleReviewsUrl(workshop) {
-      const q = encodeURIComponent(`${workshop.name} ${workshop.neighborhood} avaliações google`);
-      return `https://www.google.com/search?q=${q}`;
-    }
-
-    function openWorkshopGoogleReviews(workshopId) {
+    function openQuoteModal(workshopId) {
       const ws = state.workshops.find((w) => w.id === workshopId);
+      const vehicle = state.vehicles.find((v) => v.id === state.selectedVehicleId) || state.vehicles[0];
       if (!ws) return;
-      state.selectedWorkshopMapId = ws.id;
-      saveState();
-      renderWorkshops();
-      window.open(buildGoogleReviewsUrl(ws), '_blank', 'noopener,noreferrer');
+      document.getElementById('form-quote').reset();
+      document.getElementById('quote-workshop-id').value = ws.id;
+      document.getElementById('quote-workshop-subtitle').textContent = `${ws.name} (${ws.neighborhood}) · Veículo: ${vehicle ? `${vehicle.make} ${vehicle.model} (${vehicle.plate})` : 'Selecionado'}`;
+      const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+      document.getElementById('quote-date').value = tomorrow;
+      document.getElementById('quote-estimated-range').value = ws.avgTicket;
+      document.getElementById('quote-share-dossier').checked = true;
+      openModal('modal-quote');
     }
 
-    function renderWorkshopMap(itemsWithDist, radiusKm) {
-      const canvasEl = document.getElementById('workshop-map-canvas');
-      const badgeEl = document.getElementById('workshop-origin-badge');
-      const captionEl = document.getElementById('workshop-map-caption');
-      if (!canvasEl) return;
+    function handleSubmitQuoteRequest(event) {
+      event.preventDefault();
+      const wsId = document.getElementById('quote-workshop-id').value;
+      const ws = state.workshops.find((w) => w.id === wsId);
+      const vehicle = state.vehicles.find((v) => v.id === state.selectedVehicleId) || state.vehicles[0];
+      if (!ws) return;
 
-      const preset = LOCATION_PRESETS[state.workshopLocationPreset];
-      const originLabel = state.workshopLocationPreset === 'custom'
-        ? `GPS (${Number(state.workshopUserLat).toFixed(2)}, ${Number(state.workshopUserLng).toFixed(2)})`
-        : (preset ? preset.label : 'Estreito · Florianópolis');
+      const preferredDate = document.getElementById('quote-date').value;
+      const notes = document.getElementById('quote-notes').value.trim();
+      const sharedDossier = document.getElementById('quote-share-dossier').checked;
 
-      if (badgeEl) {
-        badgeEl.textContent = `${originLabel} · Raio ${radiusKm >= 999 ? 'Livre' : radiusKm + ' km'}`;
+      state.quoteRequests.unshift({
+        id: 'qr-' + Date.now(),
+        workshopId: ws.id,
+        workshopName: ws.name,
+        vehicleLabel: vehicle ? `${vehicle.make} ${vehicle.model} · ${Number(vehicle.km).toLocaleString('pt-BR')} km` : 'Veículo',
+        preferredDate,
+        estimatedRange: ws.avgTicket,
+        notes: sharedDossier ? `${notes} [Resumo técnico do prontuário anexado sem dados LGPD]` : notes,
+        status: 'Enviada para análise'
+      });
+
+      saveState();
+      closeModal('modal-quote');
+      renderWorkshops();
+      showToast(`Solicitação enviada para ${ws.name}.`, 'success');
+    }
+
+
+    function approveQuoteRequest(quoteId) {
+      const q = state.quoteRequests.find((item) => item.id === quoteId);
+      if (!q) return;
+      q.status = 'Aprovado';
+      saveState();
+      renderWorkshops();
+      showToast(`Orçamento com ${q.workshopName} marcado como Aprovado.`, 'success');
+    }
+
+    function deleteQuoteRequest(quoteId) {
+      state.quoteRequests = state.quoteRequests.filter((item) => item.id !== quoteId);
+      saveState();
+      renderWorkshops();
+      showToast('Solicitação removida.', 'info');
+    }
+
+    function convertQuoteToServiceModal(quoteId) {
+      const q = state.quoteRequests.find((item) => item.id === quoteId);
+      if (!q) return;
+      openEventModal();
+      document.getElementById('ev-type').value = 'servico';
+      onEventTypeChange();
+      document.getElementById('ev-place').value = q.workshopName;
+      document.getElementById('ev-title').value = `Serviço aprovado — ${q.workshopName}`;
+      document.getElementById('ev-description').value = q.notes;
+      q.status = 'Concluído no Prontuário';
+      saveState();
+      renderWorkshops();
+      showToast('Campos preenchidos com o orçamento aprovado. Anexe ou simule a NF para concluir o lançamento.', 'info');
+    }
+
+    // --- MÓDULO 5: DOCUMENTOS, PRAZOS & CHECKLIST PRÉ-VIAGEM ---
+    function renderDeadlinesAndChecklist() {
+      const dlGrid = document.getElementById('deadlines-grid');
+      const chkBox = document.getElementById('trip-checklist-items');
+      const progEl = document.getElementById('trip-checklist-progress');
+      const subEl = document.getElementById('trip-checklist-subtitle');
+      if (!dlGrid || !chkBox) return;
+
+      const vehicle = state.vehicles.find((v) => v.id === state.selectedVehicleId) || state.vehicles[0];
+      if (subEl && vehicle) {
+        subEl.textContent = `Veículo em foco: ${vehicle.make} ${vehicle.model} (${vehicle.plate}) · ${Number(vehicle.km).toLocaleString('pt-BR')} km.`;
       }
 
-      const activeWs = itemsWithDist.find((w) => w.id === state.selectedWorkshopMapId) || itemsWithDist[0] || null;
-      if (activeWs && state.selectedWorkshopMapId !== activeWs.id) {
-        state.selectedWorkshopMapId = activeWs.id;
-      }
+      const vDeadlines = (state.deadlines || []).filter((d) => !vehicle || !d.vehicleId || d.vehicleId === vehicle.id);
+      const todayIso = new Date().toISOString().slice(0, 10);
 
-      if (captionEl) {
-        captionEl.textContent = activeWs
-          ? `Destaque: ${activeWs.name} (${activeWs.distanceKm} km) · ${activeWs.neighborhood}`
-          : 'Nenhuma oficina dentro do raio e filtros atuais.';
-      }
-
-      const pinsHtml = itemsWithDist.length ? itemsWithDist.map((w, idx) => {
-        const isSelected = activeWs && w.id === activeWs.id;
-        const leftPct = 18 + ((idx * 31) % 62);
-        const topPct = 22 + ((idx * 27) % 52);
+      dlGrid.innerHTML = vDeadlines.length ? vDeadlines.map((d) => {
+        const expired = d.dueDate && d.dueDate < todayIso;
+        const badgeClass = expired
+          ? 'bg-red-500/15 text-red-300 border-red-500/35'
+          : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35';
+        const statusText = expired ? 'Vencido' : 'Dentro do prazo';
         return `
-          <button type="button" onclick="selectWorkshopOnMap('${w.id}')" style="left: ${leftPct}%; top: ${topPct}%;" class=" -translate-x-1/2 -translate-y-1/2 absolute px-2.5 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer shadow-md border ${
-            isSelected
-              ? 'bg-sky-500 text-slate-950 border-white scale-105 z-10'
-              : 'bg-cardbg text-white border-borderdark hover:border-sky-400'
-          }" title="${w.name} — ${w.distanceKm} km">
-            ${w.distanceKm} km · ${w.name.split(' ')[0]}
-          </button>
+          <div class="bg-cardbg border border-borderdark rounded-2xl p-4 flex flex-col justify-between gap-3">
+            <div class="space-y-1.5">
+              <div class="flex items-start justify-between gap-2">
+                <h4 class="text-sm font-bold text-white">${d.title}</h4>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${badgeClass} shrink-0">${statusText}</span>
+              </div>
+              <p class="text-xs text-slate-300">Vencimento: <strong class="text-white">${formatDateBR(d.dueDate)}</strong>${d.amount ? ` · <strong class="text-emerald-300">${formatBRL(d.amount)}</strong>` : ''}</p>
+              ${d.notes ? `<p class="text-xs text-slate-400">${d.notes}</p>` : ''}
+            </div>
+            <div class="flex justify-end pt-1">
+              <button onclick="deleteDeadline('${d.id}')" class="text-[11px] text-slate-400 hover:text-red-300 cursor-pointer">Excluir</button>
+            </div>
+          </div>
         `;
-      }).join('') : `<div class="absolute inset-0 flex items-center justify-center text-xs text-slate-400 px-4 text-center">Nenhuma oficina encontrada no raio selecionado.</div>`;
+      }).join('') : `<div class="col-span-3 bg-cardbg border border-borderdark rounded-2xl p-6 text-xs text-slate-400">Nenhum prazo cadastrado ainda. Clique em <strong>+ Novo Documento / Prazo</strong>.</div>`;
 
-      const mapsQuery = activeWs
-        ? encodeURIComponent(`${activeWs.name}, ${activeWs.neighborhood}`)
-        : encodeURIComponent(originLabel);
+      const items = state.tripChecklist || [];
+      const doneCount = items.filter((i) => i.done).length;
+      if (progEl) progEl.textContent = `${doneCount}/${items.length} concluído(s)`;
 
-      canvasEl.innerHTML = `
-        <div class="lg:col-span-2 relative min-h-[210px] rounded-2xl border border-borderdark bg-slatebg overflow-hidden">
-          <div class="absolute inset-0 opacity-25" style="background-image: radial-gradient(circle at 50% 50%, rgba(56,189,248,0.22) 0%, transparent 65%), linear-gradient(to right, rgba(148,163,184,0.14) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.14) 1px, transparent 1px); background-size: 100% 100%, 28px 28px, 28px 28px;"></div>
-          <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-36 h-36 rounded-full border border-dashed border-sky-400/35 bg-sky-500/
+      chkBox.innerHTML = items.map((item) => `
+        <label class="flex items-center gap-3 bg-slatebg border border-borderdark rounded-xl p-3.5 text-xs text-slate-200 cursor-pointer hover:bg-cardhover transition">
+          <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleChecklistItem('${item.id}')" class="rounded border-borderdark bg-cardbg text-emerald-500" />
+          <span class="${item.done ? 'line-through text-slate-400' : 'text-white'}">${item.label}</span>
+        </label>
+      `).join('');
+    }
+
+    function openDeadlineModal() {
+      document.getElementById('form-deadline').reset();
+      const nextYear = new Date();
+      nextYear.setFullYear(nextYear.getFullYear() + 1);
+      document.querySelector('#form-deadline input[name="dueDate"]').value = nextYear.toISOString().slice(0, 10);
+      openModal('modal-deadline');
+    }
+
+    function handleCreateDeadline(event) {
+      event.preventDefault();
+      const fd = new FormData(event.target);
+      const vehicle = state.vehicles.find((v) => v.id === state.selectedVehicleId) || state.vehicles[0];
+      state.deadlines = state.deadlines || [];
+      state.deadlines.unshift({
+        id: 'dl-' + Date.now(),
+        vehicleId: vehicle ? vehicle.id : null,
+        title: fd.get('title').trim(),
+        dueDate: fd.get('dueDate'),
+        amount: fd.get('amount') ? Number(fd.get('amount')) : 0,
+        notes: (fd.get('notes') || '').trim()
+      });
+      saveState();
+      closeModal('modal-deadline');
+      renderDeadlinesAndChecklist();
+      showToast('Documento/prazo salvo.', 'success');
+    }
+
+    function deleteDeadline(id) {
+      state.deadlines = (state.deadlines || []).filter((d) => d.id !== id);
+      saveState();
+      renderDeadlinesAndChecklist();
+      showToast('Prazo removido.', 'info');
+    }
+
+    function toggleChecklistItem(id) {
+      const item = (state.tripChecklist || []).find((i) => i.id === id);
+      if (!item) return;
+      item.done = !item.done;
+      saveState();
+      renderDeadlinesAndChecklist();
+    }
+
+    function resetTripChecklist() {
+      (state.tripChecklist || []).forEach((i) => { i.done = false; });
+      saveState();
+      renderDeadlinesAndChecklist();
+      showToast('Checklist reiniciado para nova viagem.', 'info');
+    }
+
+        const THEME_STORAGE_KEY = 'garagemid_theme_mode';
+
+    function getSavedTheme() {
+      try {
+        const saved = localStorage.getItem(THEME_STORAGE_KEY);
+        if (saved === 'light' || saved === 'dark') return saved;
+      } catch (e) {}
+      return 'dark';
+    }
+
+    function applyThemeMode(mode) {
+      const isDark = mode === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      const iconEl = document.getElementById('theme-toggle-icon');
+      const labelEl = document.getElementById('theme-toggle-label');
+      if (iconEl) iconEl.textContent = isDark ? '☀️' : '🌙';
+      if (labelEl) labelEl.textContent = isDark ? 'Claro' : 'Escuro';
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
+      } catch (e) {}
+    }
+
+    function toggleThemeMode() {
+      const currentlyDark = document.documentElement.classList.contains('dark');
+      applyThemeMode(currentlyDark ? 'light' : 'dark');
+    }
+
+    applyThemeMode(getSavedTheme());
+
+    // Inicialização
+    renderAll();
+  </script>
+</body>
+</html>
