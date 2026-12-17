@@ -490,6 +490,10 @@
           <button data-filter="transferencia" onclick="setTimelineFilter('transferencia')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slatebg text-slate-300 hover:bg-cardhover border border-borderdark cursor-pointer">Transferências</button>
         </div>
         <div class="flex flex-wrap items-center gap-2.5">
+          <select id="timeline-sort-order" onchange="setTimelineSortOrder(this.value)" aria-label="Ordenar eventos por data" class="bg-slatebg border border-borderdark rounded-xl px-3 py-1.5 text-xs font-medium text-white focus:outline-none focus:border-sky-400 cursor-pointer">
+            <option value="desc">Data: maior para o menor</option>
+            <option value="asc">Data: menor para o maior</option>
+          </select>
           <input id="timeline-search-input" type="search" oninput="setTimelineSearch(this.value)" placeholder="Buscar por peça, oficina, descrição..." class="w-full sm:w-64 bg-slatebg border border-borderdark rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-sky-400" />
           <span id="timeline-count" class="text-xs text-slate-400"></span>
         </div>
@@ -1187,7 +1191,7 @@
         place: 'Freios & Rodas Ilha Sul',
         km: 81620,
         amount: 890.00,
-        title: 'Substituição de pastilhas dianteiras e fluido de freio',
+        title: 'Troca de pastilhas dianteiras e fluido de freio DOT 4',
         description: 'Troca de jogo de pastilhas de freio dianteiras, limpeza/lubrificação de pinças, sangria e substituição de fluido DOT 4.',
         privateRaw: 'Cliente: Lucas dos Santos Berto | CPF: 084.***.***-12 | Tel: (48) 99999-0000 | Chave NF-e: 42261208412999000188550010004127751554321098 | Total: R$ 890,00',
         publicHtml: 'Estabelecimento: <strong>Freios & Rodas Ilha Sul</strong> · Emissão: <strong>03/12/2026</strong> · Cliente: <span class="lgpd-bar">DADO OCULTO LGPD</span> · CPF/Telefone/Chave NF-e: <span class="lgpd-bar">PROTEGIDO LGPD</span> · Itens: Pastilhas dianteiras e fluido DOT 4 · Total: <strong>R$ 890,00</strong>'
@@ -1265,6 +1269,7 @@
           }
         ],
         timelineSearch: '',
+        timelineSortOrder: 'desc',
         monthlyKmEstimate: 1400,
         workshopSpecialtyFilter: 'all',
         workshopSearchQuery: '',
@@ -1532,6 +1537,8 @@
       if (mapPanel) mapPanel.classList.toggle('hidden', state.workshopMapOpen === false);
       const searchInput = document.getElementById('timeline-search-input');
       if (searchInput) searchInput.value = state.timelineSearch || '';
+      const sortSelect = document.getElementById('timeline-sort-order');
+      if (sortSelect) sortSelect.value = state.timelineSortOrder || 'desc';
       renderGarage();
       renderDossier();
       renderHealthAndCosts();
@@ -1678,9 +1685,14 @@
       ).join('');
 
       const vehicle = state.vehicles.find((v) => v.id === state.selectedVehicleId);
+      const sortDir = state.timelineSortOrder === 'asc' ? 1 : -1;
       const vEvents = state.events
         .filter((e) => e.vehicleId === vehicle.id)
-        .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.km - a.km));
+        .sort((a, b) => {
+          const cmp = (a.date || '').localeCompare(b.date || '');
+          if (cmp !== 0) return cmp * sortDir;
+          return ((Number(a.km) || 0) - (Number(b.km) || 0)) * sortDir;
+        });
 
       const lastService = vEvents.find((e) => e.type === 'servico');
       const nextKm = lastService ? Number(lastService.km) + 10000 : Number(vehicle.km) + 10000;
@@ -2238,6 +2250,12 @@
 
     function setTimelineSearch(term) {
       state.timelineSearch = term || '';
+      saveState();
+      renderDossier();
+    }
+
+    function setTimelineSortOrder(order) {
+      state.timelineSortOrder = order === 'asc' ? 'asc' : 'desc';
       saveState();
       renderDossier();
     }
@@ -3594,15 +3612,20 @@
         showToast('Selecione um veículo para imprimir o prontuário.', 'error');
         return;
       }
+      const pdfSortDir = state.timelineSortOrder === 'asc' ? 1 : -1;
       const vEvents = state.events
-        .filter((e) => e.vehicleId === vehicle.id)
-        .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.km - a.km));
+        .filter((e) => e.vehicleId === vehicle.id && !e.parentEventId)
+        .sort((a, b) => {
+          const dateCmp = (a.date || '').localeCompare(b.date || '');
+          if (dateCmp !== 0) return dateCmp * pdfSortDir;
+          return ((Number(a.km) || 0) - (Number(b.km) || 0)) * pdfSortDir;
+        });
       const totalSpent = vEvents.reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
 
       const rowsHtml = vEvents.length ? vEvents.map((ev) => `
         <tr>
           <td style="padding:8px;border-bottom:1px solid #e2e8f0;">${formatDateBR(ev.date)}</td>
-          <td style="padding:8px;border-bottom:1px solid #e2e8f0;">${Number(ev.km).toLocaleString('pt-BR')} km</td>
+          <td style="padding:8px;border-bottom:1px solid #e2e8f0;white-space:nowrap;">${Number(ev.km).toLocaleString('pt-BR')} km</td>
           <td style="padding:8px;border-bottom:1px solid #e2e8f0;">${ev.type.toUpperCase()}</td>
           <td style="padding:8px;border-bottom:1px solid #e2e8f0;"><strong>${ev.title}</strong><br/><span style="color:#475569;">${ev.description || ''}</span></td>
           <td style="padding:8px;border-bottom:1px solid #e2e8f0;text-align:right;">${ev.amount ? formatBRL(ev.amount) : '—'}</td>
