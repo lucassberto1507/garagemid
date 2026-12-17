@@ -275,55 +275,120 @@
       background: var(--border-strong);
       border-radius: 999px;
     }
+  
+    /* Aproveitamento de largura em telas desktop */
+    @media (min-width: 1280px) {
+      header > div, main {
+        max-width: 1440px !important;
+      }
+    }
+
+    @media (min-width: 1536px) {
+      header > div, main {
+        max-width: 1560px !important;
+      }
+    }
+
+    /* Menu hambúrguer / gaveta móvel */
+    .mobile-menu-drawer {
+      display: none;
+    }
+    .mobile-menu-drawer.open {
+      display: block;
+    }
+
   </style>
 </head>
 <body class="bg-slatebg text-slate-100 min-h-screen flex flex-col">
 
   <!-- Topbar -->
   <header class="sticky top-0 z-30 border-b border-borderdark bg-slatebg/95 backdrop-blur">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <div class="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-400 shrink-0">
           <svg class="icon-lg" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
           </svg>
         </div>
-        <div class="truncate">
+        <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <span class="font-bold text-base sm:text-lg tracking-tight text-white">GaragemID</span>
-            <span class="text-[11px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 font-medium">v13 · Apple Clean</span>
+            <span class="font-bold text-base sm:text-lg tracking-tight text-white whitespace-nowrap">GaragemID</span>
+            <span class="hidden sm:inline-block text-[11px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 font-medium whitespace-nowrap">v16 · Apple Clean</span>
           </div>
-          <p class="text-xs text-slate-400 hidden sm:block truncate">Prontuário veicular verificável, transferência segura e rede automotiva</p>
+          <p class="text-xs text-slate-400 hidden xl:block truncate">Prontuário veicular verificável, transferência segura e rede automotiva</p>
         </div>
       </div>
 
-      <nav class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto">
-        <button onclick="switchTab('garage')" id="nav-garage" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-sky-500 text-slate-950 transition cursor-pointer">
+      <!-- Navegação Desktop -->
+      <nav aria-label="Navegação principal" class="hidden lg:flex items-center gap-1.5">
+        <button onclick="switchTab('garage')" id="nav-garage" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-sky-500 text-slate-950 transition cursor-pointer whitespace-nowrap">
           Garagem
         </button>
-        <button onclick="switchTab('dossier')" id="nav-dossier" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-cardbg border border-transparent hover:border-borderdark transition cursor-pointer">
+        <button onclick="switchTab('dossier')" id="nav-dossier" class="px-3 py-1.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-cardbg border border-transparent hover:border-borderdark transition cursor-pointer whitespace-nowrap">
           Prontuário
         </button>
-        <button onclick="switchTab('health')" id="nav-health" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-cardbg border border-transparent hover:border-borderdark transition cursor-pointer">
-          Saúde & Custos
+        <button onclick="switchTab('health')" id="nav-health" class="px-3 py-1.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-cardbg border border-transparent hover:border-borderdark transition cursor-pointer whitespace-nowrap">
+          Saúde &amp; Custos
         </button>
-        <button onclick="switchTab('workshops')" id="nav-workshops" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-cardbg border border-transparent hover:border-borderdark transition cursor-pointer">
+        <button onclick="switchTab('workshops')" id="nav-workshops" class="px-3 py-1.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-cardbg border border-transparent hover:border-borderdark transition cursor-pointer whitespace-nowrap">
           Oficinas
         </button>
-        <button onclick="switchTab('docs')" id="nav-docs" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-cardbg border border-transparent hover:border-borderdark transition cursor-pointer">
-          Prazos & Viagem
+        <button onclick="switchTab('docs')" id="nav-docs" class="px-3 py-1.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-cardbg border border-transparent hover:border-borderdark transition cursor-pointer whitespace-nowrap">
+          Prazos &amp; Viagem
         </button>
-        <button onclick="switchTab('feed')" id="nav-feed" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-cardbg border border-transparent hover:border-borderdark transition cursor-pointer">
+        <button onclick="switchTab('feed')" id="nav-feed" class="px-3 py-1.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-cardbg border border-transparent hover:border-borderdark transition cursor-pointer whitespace-nowrap">
           Comunidade
         </button>
-        <button onclick="openRedeemModal()" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-cardbg hover:bg-cardhover text-emerald-300 border border-emerald-500/30 transition cursor-pointer">
+        <button onclick="openRedeemModal()" class="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-cardbg hover:bg-cardhover text-emerald-300 border border-emerald-500/30 transition cursor-pointer whitespace-nowrap">
           Resgatar Posse
         </button>
-        <button onclick="toggleThemeMode()" id="theme-toggle-btn" title="Alternar entre Modo Claro e Modo Escuro" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-cardbg hover:bg-cardhover text-slate-200 border border-borderdark transition cursor-pointer shrink-0">
+        <button onclick="toggleThemeMode()" id="theme-toggle-btn" title="Alternar entre Modo Claro e Modo Escuro" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-cardbg hover:bg-cardhover text-slate-200 border border-borderdark transition cursor-pointer shrink-0 whitespace-nowrap">
           <span id="theme-toggle-icon">☀️</span>
-          <span id="theme-toggle-label" class="hidden sm:inline">Claro</span>
+          <span id="theme-toggle-label">Claro</span>
         </button>
       </nav>
+
+      <!-- Controles Mobile / Tablet com Menu Hambúrguer -->
+      <div class="flex lg:hidden items-center gap-2 shrink-0">
+        <button onclick="toggleThemeMode()" id="theme-toggle-btn-mobile" title="Alternar tema" class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-cardbg hover:bg-cardhover text-slate-200 border border-borderdark transition cursor-pointer">
+          <span id="theme-toggle-icon-mobile">☀️</span>
+        </button>
+        <button onclick="toggleMobileMenu()" id="hamburger-btn" aria-label="Abrir menu de navegação" aria-expanded="false" class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-cardbg hover:bg-cardhover text-slate-100 border border-borderdark transition cursor-pointer">
+          <svg id="hamburger-icon-open" class="icon-sm" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          <svg id="hamburger-icon-close" class="icon-sm hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Menu suspenso Mobile/Tablet -->
+    <div id="mobile-menu-drawer" class="mobile-menu-drawer lg:hidden border-t border-borderdark bg-cardbg px-4 py-3 space-y-1.5">
+      <button onclick="selectMobileTab('garage')" id="mnav-garage" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-sky-500 text-slate-950 transition cursor-pointer">
+        Garagem
+      </button>
+      <button onclick="selectMobileTab('dossier')" id="mnav-dossier" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-cardhover transition cursor-pointer">
+        Prontuário
+      </button>
+      <button onclick="selectMobileTab('health')" id="mnav-health" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-cardhover transition cursor-pointer">
+        Saúde &amp; Custos
+      </button>
+      <button onclick="selectMobileTab('workshops')" id="mnav-workshops" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-cardhover transition cursor-pointer">
+        Oficinas
+      </button>
+      <button onclick="selectMobileTab('docs')" id="mnav-docs" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-cardhover transition cursor-pointer">
+        Prazos &amp; Viagem
+      </button>
+      <button onclick="selectMobileTab('feed')" id="mnav-feed" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-cardhover transition cursor-pointer">
+        Comunidade
+      </button>
+      <div class="pt-2 mt-1 border-t border-borderdark">
+        <button onclick="closeMobileMenu(); openRedeemModal();" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 transition cursor-pointer">
+          Resgatar Posse
+        </button>
+      </div>
     </div>
   </header>
 
@@ -331,7 +396,7 @@
   <div id="toast-box" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
     <!-- ABA 1: GARAGEM -->
     <section id="tab-garage" class="space-y-6">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-cardbg border border-borderdark rounded-2xl p-5">
@@ -352,7 +417,7 @@
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="garage-kpis"></div>
-      <div id="vehicles-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+      <div id="vehicles-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
 
       <div class="bg-cardbg border border-borderdark rounded-2xl p-5 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -449,32 +514,104 @@
           </div>
           <span id="health-vehicle-label" class="text-xs font-mono text-sky-300 bg-slatebg px-3 py-1 rounded-lg border border-borderdark"></span>
         </div>
-        <div id="maintenance-plan-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        <div id="maintenance-plan-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4"></div>
       </div>
     </section>
 
     <!-- ABA 4: OFICINAS -->
     <section id="tab-workshops" class="hidden space-y-6">
-      <div class="bg-cardbg border border-borderdark rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-          <div class="flex items-center gap-2">
-            <h2 class="text-xl sm:text-2xl font-bold text-white">Oficinas Verificadas & Orçamento Transparente</h2>
-            <span class="text-[11px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 font-semibold">Módulo 4</span>
+      <div class="bg-cardbg border border-borderdark rounded-2xl p-5 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-xl sm:text-2xl font-bold text-white">Oficinas Verificadas & Orçamento</h2>
+              <span class="text-[11px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 font-semibold">Módulo 4</span>
+            </div>
+            <p class="text-sm text-slate-400 mt-0.5">Filtre por especialidade, marca atendida, serviço, localização e raio de distância com visualização em mapa.</p>
           </div>
-          <p class="text-sm text-slate-400 mt-0.5">Encontre oficinas com histórico real de NFs emitidas e solicite orçamento com resumo técnico.</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="useBrowserGeolocation()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slatebg hover:bg-cardhover text-sky-300 border border-borderdark transition cursor-pointer">
+              📍 Minha Localização
+            </button>
+            <button type="button" onclick="toggleWorkshopMap()" id="toggle-map-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slatebg hover:bg-cardhover text-slate-200 border border-borderdark transition cursor-pointer">
+              🗺️ Ocultar / Ver Mapa
+            </button>
+          </div>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="workshop-specialty-filter" onchange="renderWorkshops()" class="bg-slatebg border border-borderdark rounded-xl px-3 py-2 text-xs sm:text-sm text-white">
-            <option value="all">Todas especialidades</option>
-            <option value="revisao">Revisão & Motor</option>
-            <option value="cambio">Câmbio CVT / Automático</option>
-            <option value="freios">Freios & Suspensão</option>
-            <option value="diagnostico">Scanner & Eletrônica</option>
-          </select>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-1">
+          <div class="lg:col-span-2">
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Busca rápida (oficina, serviço, marca ou bairro)</label>
+            <input id="workshop-search-input" type="search" oninput="onWorkshopFiltersChange()" placeholder="Ex.: CVT, Nissan, freios, Estreito..." class="w-full bg-slatebg border border-borderdark rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-sky-400" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Especialidade</label>
+            <select id="workshop-specialty-filter" onchange="onWorkshopFiltersChange()" class="w-full bg-slatebg border border-borderdark rounded-xl px-3 py-2 text-xs sm:text-sm text-white">
+              <option value="all">Todas especialidades</option>
+              <option value="revisao">Revisão & Motor</option>
+              <option value="cambio">Câmbio CVT / Automático</option>
+              <option value="freios">Freios & Suspensão</option>
+              <option value="diagnostico">Scanner & Eletrônica</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Marca atendida</label>
+            <select id="workshop-brand-filter" onchange="onWorkshopFiltersChange()" class="w-full bg-slatebg border border-borderdark rounded-xl px-3 py-2 text-xs sm:text-sm text-white">
+              <option value="all">Todas as marcas</option>
+              <option value="Nissan">Nissan</option>
+              <option value="Mitsubishi">Mitsubishi</option>
+              <option value="Toyota">Toyota</option>
+              <option value="Honda">Honda</option>
+              <option value="Hyundai">Hyundai</option>
+              <option value="VW">VW</option>
+              <option value="Chevrolet">Chevrolet</option>
+              <option value="Jeep">Jeep</option>
+              <option value="Fiat">Fiat</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Ponto de partida & Raio</label>
+            <div class="flex items-center gap-1.5">
+              <select id="workshop-location-preset" onchange="onWorkshopLocationPresetChange()" class="w-1/2 bg-slatebg border border-borderdark rounded-xl px-2.5 py-2 text-xs text-white">
+                <option value="estreito">Estreito</option>
+                <option value="centro">Centro Fpolis</option>
+                <option value="campinas">Campinas S.José</option>
+                <option value="custom" id="option-custom-location" disabled>GPS Atual</option>
+              </select>
+              <select id="workshop-radius-select" onchange="onWorkshopFiltersChange()" class="w-1/2 bg-slatebg border border-borderdark rounded-xl px-2.5 py-2 text-xs text-white">
+                <option value="5">Até 5 km</option>
+                <option value="10">Até 10 km</option>
+                <option value="15" selected>Até 15 km</option>
+                <option value="30">Até 30 km</option>
+                <option value="999">Qualquer raio</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 pt-1 border-t border-borderdark/70">
+          <span id="workshop-results-summary">Exibindo oficinas verificadas</span>
+          <button type="button" onclick="resetWorkshopFilters()" class="text-sky-400 hover:underline font-medium cursor-pointer">
+            Limpar filtros
+          </button>
         </div>
       </div>
 
-      <div id="workshops-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+      <div id="workshop-map-panel" class="bg-cardbg border border-borderdark rounded-2xl p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-bold text-white">Mapa de Proximidade & Raio de Busca</h3>
+            <p id="workshop-map-caption" class="text-xs text-slate-400">Clique em uma oficina no mapa ou no card para destacar a distância e rota.</p>
+          </div>
+          <span id="workshop-origin-badge" class="text-xs font-mono text-sky-300 bg-slatebg px-3 py-1 rounded-lg border border-borderdark"></span>
+        </div>
+        <div id="workshop-map-canvas" class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch"></div>
+      </div>
+
+      <div id="workshops-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
 
       <div class="bg-cardbg border border-borderdark rounded-2xl p-5 space-y-3">
         <div class="flex items-center justify-between">
@@ -500,7 +637,7 @@
         </button>
       </div>
 
-      <div id="deadlines-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      <div id="deadlines-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
 
       <div class="bg-cardbg border border-borderdark rounded-2xl p-5 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -515,7 +652,7 @@
             </button>
           </div>
         </div>
-        <div id="trip-checklist-items" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        <div id="trip-checklist-items" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3"></div>
       </div>
     </section>
 
@@ -1036,6 +1173,15 @@
         timelineSearch: '',
         monthlyKmEstimate: 1400,
         workshopSpecialtyFilter: 'all',
+        workshopSearchQuery: '',
+        workshopBrandFilter: 'all',
+        workshopLocationPreset: 'estreito',
+        workshopCustomLocationLabel: '',
+        workshopUserLat: -27.5945,
+        workshopUserLng: -48.5735,
+        workshopRadiusKm: 15,
+        selectedWorkshopMapId: 'ws-estreito',
+        workshopMapOpen: true,
         deadlines: [
           {
             id: 'dl-1',
@@ -1072,38 +1218,50 @@
           {
             id: 'ws-estreito',
             name: 'Auto Center Estreito Ltda',
+            segment: 'Mecânica Geral & Revisão Preventiva',
             neighborhood: 'Estreito · Florianópolis/SC',
+            lat: -27.5945,
+            lng: -48.5735,
+            brands: ['Nissan', 'Toyota', 'Honda', 'Hyundai', 'VW'],
+            services: ['Troca de óleo e filtros', 'Revisão periódica', 'Pastilhas e discos', 'Higienização'],
             specialties: ['revisao', 'freios'],
             specialtyLabel: 'Revisão Preventiva, Óleo, Filtros & Freios',
             verifiedNfs: 148,
             rating: 4.9,
-            avgTicket: 'R$ 620 – R$ 1.150',
             nextSlot: 'Amanhã · 08h30',
-            highlight: 'Emite NF-e estruturada com histórico de peças e km.'
+            highlight: 'Emite NF-e estruturada com histórico de peças, km e garantia.'
           },
           {
             id: 'ws-tokyo',
             name: 'Tokyo Serviços Automotivos',
+            segment: 'Transmissão Automática / CVT & Diagnóstico',
             neighborhood: 'Campinas · São José/SC',
+            lat: -27.5815,
+            lng: -48.6152,
+            brands: ['Nissan', 'Mitsubishi', 'Toyota', 'Honda'],
+            services: ['Diálise de câmbio CVT', 'Scanner eletrônico', 'Revisão pesada', 'Arrefecimento'],
             specialties: ['cambio', 'revisao', 'diagnostico'],
             specialtyLabel: 'Câmbio CVT, Scanner & Revisões Pesadas',
             verifiedNfs: 212,
             rating: 4.8,
-            avgTicket: 'R$ 890 – R$ 4.800',
             nextSlot: 'Sexta · 14h00',
-            highlight: 'Especialista em transmissão automática/CVT e diagnóstico eletrônico.'
+            highlight: 'Especialista em câmbio CVT/automático e leitura técnica via scanner.'
           },
           {
             id: 'ws-ilhasul',
             name: 'Freios & Rodas Ilha Sul',
-            neighborhood: 'Centro / Saco dos Limões · Florianópolis/SC',
+            segment: 'Centro Automotivo — Freios, Suspensão & Rodas',
+            neighborhood: 'Saco dos Limões · Florianópolis/SC',
+            lat: -27.6148,
+            lng: -48.5458,
+            brands: ['Mitsubishi', 'Nissan', 'Chevrolet', 'Jeep', 'Fiat'],
+            services: ['Freios dianteiros/traseiros', 'Amortecedores e buchas', 'Alinhamento 3D', 'Balanceamento'],
             specialties: ['freios', 'diagnostico'],
             specialtyLabel: 'Freios, Suspensão, Alinhamento & Balanceamento',
             verifiedNfs: 96,
             rating: 4.7,
-            avgTicket: 'R$ 380 – R$ 1.450',
             nextSlot: 'Segunda · 09h00',
-            highlight: 'Medição de espessura de discos e pastilhas com laudo.'
+            highlight: 'Inspeção de suspensão e freios com medição técnica antes do serviço.'
           }
         ],
         quoteRequests: [],
@@ -1192,7 +1350,30 @@
       if (el) el.classList.remove('open');
     }
 
+    function toggleMobileMenu(forceState) {
+      const drawer = document.getElementById('mobile-menu-drawer');
+      const btn = document.getElementById('hamburger-btn');
+      const openIcon = document.getElementById('hamburger-icon-open');
+      const closeIcon = document.getElementById('hamburger-icon-close');
+      if (!drawer) return;
+      const nextOpen = typeof forceState === 'boolean' ? forceState : !drawer.classList.contains('open');
+      drawer.classList.toggle('open', nextOpen);
+      if (btn) btn.setAttribute('aria-expanded', String(nextOpen));
+      if (openIcon) openIcon.classList.toggle('hidden', nextOpen);
+      if (closeIcon) closeIcon.classList.toggle('hidden', !nextOpen);
+    }
+
+    function closeMobileMenu() {
+      toggleMobileMenu(false);
+    }
+
+    function selectMobileTab(tabName) {
+      closeMobileMenu();
+      switchTab(tabName);
+    }
+
     function switchTab(tabName) {
+      closeMobileMenu();
       ['garage', 'dossier', 'health', 'workshops', 'docs', 'feed'].forEach((t) => {
         const tabEl = document.getElementById(`tab-${t}`);
         if (tabEl) tabEl.classList.toggle('hidden', t !== tabName);
@@ -1201,8 +1382,14 @@
           if (t === tabName) {
             nav.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-sky-500 text-slate-950 transition cursor-pointer';
           } else {
-            nav.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-cardbg border border-transparent hover:border-borderdark transition cursor-pointer';
+            nav.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-cardbg border border-transparent hover:border-borderdark transition cursor-pointer whitespace-nowrap';
           }
+        }
+        const mnav = document.getElementById(`mnav-${t}`);
+        if (mnav) {
+          mnav.className = t === tabName
+            ? 'w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-sky-500 text-slate-950 transition cursor-pointer'
+            : 'w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-cardhover transition cursor-pointer';
         }
       });
       if (tabName === 'dossier') renderDossier();
@@ -1232,6 +1419,23 @@
       if (mkInput) mkInput.value = state.monthlyKmEstimate || 1400;
       const specSelect = document.getElementById('workshop-specialty-filter');
       if (specSelect) specSelect.value = state.workshopSpecialtyFilter || 'all';
+      const searchWs = document.getElementById('workshop-search-input');
+      if (searchWs) searchWs.value = state.workshopSearchQuery || '';
+      const brandWs = document.getElementById('workshop-brand-filter');
+      if (brandWs) brandWs.value = state.workshopBrandFilter || 'all';
+      const locPreset = document.getElementById('workshop-location-preset');
+      if (locPreset) {
+        const customOpt = document.getElementById('option-custom-location');
+        if (customOpt && state.workshopCustomLocationLabel) {
+          customOpt.disabled = false;
+          customOpt.textContent = state.workshopCustomLocationLabel;
+        }
+        locPreset.value = state.workshopLocationPreset || 'estreito';
+      }
+      const radSelect = document.getElementById('workshop-radius-select');
+      if (radSelect) radSelect.value = String(state.workshopRadiusKm || 15);
+      const mapPanel = document.getElementById('workshop-map-panel');
+      if (mapPanel) mapPanel.classList.toggle('hidden', state.workshopMapOpen === false);
       const searchInput = document.getElementById('timeline-search-input');
       if (searchInput) searchInput.value = state.timelineSearch || '';
       renderGarage();
@@ -1587,7 +1791,7 @@
         return normalizePlate(labeled[1]);
       }
       // Fallback para padrão Mercosul ou antigo
-      const matches = Array.from(text.matchAll(/ ([A-Z]{3}[-\s]?\d[A-Z0-9]\d{2}) /gi));
+      const matches = Array.from(text.matchAll(/([A-Z]{3}[-\s]?\d[A-Z0-9]\d{2})/gi));
       const ignoredPrefixes = new Set(['NFE', 'NFCE', 'DANFE', 'CNPJ', 'KM', 'CVT', 'DOT', 'SIL', 'ACP', 'ARL', 'ECA', 'FLU', 'GID']);
       for (const m of matches) {
         const candidate = normalizePlate(m[1]);
@@ -2742,43 +2946,309 @@
       }).join('');
     }
 
-    // --- MÓDULO 4: OFICINAS VERIFICADAS & ORÇAMENTO ---
+    // --- MÓDULO 4: OFICINAS VERIFICADAS, BUSCA, RAIO & MAPA ---
+    const LOCATION_PRESETS = {
+      estreito: { label: 'Estreito · Florianópolis', lat: -27.5945, lng: -48.5735 },
+      centro: { label: 'Centro · Florianópolis', lat: -27.5969, lng: -48.5495 },
+      campinas: { label: 'Campinas · São José', lat: -27.5815, lng: -48.6152 }
+    };
+
+    function computeDistanceKm(lat1, lon1, lat2, lon2) {
+      if ([lat1, lon1, lat2, lon2].some((n) => typeof n !== 'number' || Number.isNaN(n))) return 0;
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const R = 6371;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return Number((R * c).toFixed(1));
+    }
+
+    function onWorkshopLocationPresetChange() {
+      const presetKey = document.getElementById('workshop-location-preset')?.value || 'estreito';
+      state.workshopLocationPreset = presetKey;
+      const preset = LOCATION_PRESETS[presetKey];
+      if (preset) {
+        state.workshopUserLat = preset.lat;
+        state.workshopUserLng = preset.lng;
+      }
+      onWorkshopFiltersChange();
+    }
+
+    function useBrowserGeolocation() {
+      if (!navigator.geolocation) {
+        showToast('Geolocalização não disponível neste navegador. Usando ponto de referência selecionado.', 'info');
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          state.workshopUserLat = pos.coords.latitude;
+          state.workshopUserLng = pos.coords.longitude;
+          state.workshopLocationPreset = 'custom';
+          state.workshopCustomLocationLabel = 'GPS Atual';
+          const customOpt = document.getElementById('option-custom-location');
+          const locSelect = document.getElementById('workshop-location-preset');
+          if (customOpt) {
+            customOpt.disabled = false;
+            customOpt.textContent = 'GPS Atual';
+          }
+          if (locSelect) locSelect.value = 'custom';
+          onWorkshopFiltersChange();
+          showToast('Localização atual aplicada ao cálculo de distância e raio.', 'success');
+        },
+        () => {
+          showToast('Não foi possível obter sua localização atual. Você pode escolher um bairro de referência.', 'info');
+        }
+      );
+    }
+
+    function toggleWorkshopMap() {
+      state.workshopMapOpen = state.workshopMapOpen === false ? true : false;
+      saveState();
+      const panel = document.getElementById('workshop-map-panel');
+      if (panel) panel.classList.toggle('hidden', !state.workshopMapOpen);
+    }
+
+    function selectWorkshopOnMap(workshopId) {
+      state.selectedWorkshopMapId = workshopId;
+      saveState();
+      renderWorkshops();
+    }
+
+    function onWorkshopFiltersChange() {
+      state.workshopSearchQuery = (document.getElementById('workshop-search-input')?.value || '');
+      state.workshopSpecialtyFilter = document.getElementById('workshop-specialty-filter')?.value || 'all';
+      state.workshopBrandFilter = document.getElementById('workshop-brand-filter')?.value || 'all';
+      state.workshopRadiusKm = Number(document.getElementById('workshop-radius-select')?.value || 15);
+      saveState();
+      renderWorkshops();
+    }
+
+    function resetWorkshopFilters() {
+      state.workshopSearchQuery = '';
+      state.workshopSpecialtyFilter = 'all';
+      state.workshopBrandFilter = 'all';
+      state.workshopLocationPreset = 'estreito';
+      state.workshopUserLat = LOCATION_PRESETS.estreito.lat;
+      state.workshopUserLng = LOCATION_PRESETS.estreito.lng;
+      state.workshopRadiusKm = 15;
+      saveState();
+      renderAll();
+      showToast('Filtros de oficinas redefinidos.', 'info');
+    }
+
+    function buildGoogleReviewsUrl(workshop) {
+      const q = encodeURIComponent(`${workshop.name} ${workshop.neighborhood} avaliações google`);
+      return `https://www.google.com/search?q=${q}`;
+    }
+
+    function openWorkshopGoogleReviews(workshopId) {
+      const ws = state.workshops.find((w) => w.id === workshopId);
+      if (!ws) return;
+      state.selectedWorkshopMapId = ws.id;
+      saveState();
+      renderWorkshops();
+      window.open(buildGoogleReviewsUrl(ws), '_blank', 'noopener,noreferrer');
+    }
+
+    function renderWorkshopMap(itemsWithDist, radiusKm) {
+      const canvasEl = document.getElementById('workshop-map-canvas');
+      const badgeEl = document.getElementById('workshop-origin-badge');
+      const captionEl = document.getElementById('workshop-map-caption');
+      if (!canvasEl) return;
+
+      const preset = LOCATION_PRESETS[state.workshopLocationPreset];
+      const originLabel = state.workshopLocationPreset === 'custom'
+        ? `GPS (${Number(state.workshopUserLat).toFixed(2)}, ${Number(state.workshopUserLng).toFixed(2)})`
+        : (preset ? preset.label : 'Estreito · Florianópolis');
+
+      if (badgeEl) {
+        badgeEl.textContent = `${originLabel} · Raio ${radiusKm >= 999 ? 'Livre' : radiusKm + ' km'}`;
+      }
+
+      const activeWs = itemsWithDist.find((w) => w.id === state.selectedWorkshopMapId) || itemsWithDist[0] || null;
+      if (activeWs && state.selectedWorkshopMapId !== activeWs.id) {
+        state.selectedWorkshopMapId = activeWs.id;
+      }
+
+      if (captionEl) {
+        captionEl.textContent = activeWs
+          ? `Destaque: ${activeWs.name} (${activeWs.distanceKm} km) · ${activeWs.neighborhood}`
+          : 'Nenhuma oficina dentro do raio e filtros atuais.';
+      }
+
+      const pinsHtml = itemsWithDist.length ? itemsWithDist.map((w, idx) => {
+        const isSelected = activeWs && w.id === activeWs.id;
+        const leftPct = 18 + ((idx * 31) % 62);
+        const topPct = 22 + ((idx * 27) % 52);
+        return `
+          <button type="button" onclick="selectWorkshopOnMap('${w.id}')" style="left: ${leftPct}%; top: ${topPct}%;" class=" -translate-x-1/2 -translate-y-1/2 absolute px-2.5 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer shadow-md border ${
+            isSelected
+              ? 'bg-sky-500 text-slate-950 border-white scale-105 z-10'
+              : 'bg-cardbg text-white border-borderdark hover:border-sky-400'
+          }" title="${w.name} — ${w.distanceKm} km">
+            ${w.distanceKm} km · ${w.name.split(' ')[0]}
+          </button>
+        `;
+      }).join('') : `<div class="absolute inset-0 flex items-center justify-center text-xs text-slate-400 px-4 text-center">Nenhuma oficina encontrada no raio selecionado.</div>`;
+
+      const mapsQuery = activeWs
+        ? encodeURIComponent(`${activeWs.name}, ${activeWs.neighborhood}`)
+        : encodeURIComponent(originLabel);
+
+      canvasEl.innerHTML = `
+        <div class="lg:col-span-2 relative min-h-[210px] rounded-2xl border border-borderdark bg-slatebg overflow-hidden">
+          <div class="absolute inset-0 opacity-25" style="background-image: radial-gradient(circle at 50% 50%, rgba(56,189,248,0.22) 0%, transparent 65%), linear-gradient(to right, rgba(148,163,184,0.14) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.14) 1px, transparent 1px); background-size: 100% 100%, 28px 28px, 28px 28px;"></div>
+          <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-36 h-36 rounded-full border border-dashed border-sky-400/35 bg-sky-500/5 pointer-events-none"></div>
+          <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/50 text-[10px] font-semibold text-emerald-300 pointer-events-none">
+            Você (${originLabel.split(' · ')[0]})
+          </div>
+          ${pinsHtml}
+        </div>
+
+        <div class="bg-slatebg border border-borderdark rounded-2xl p-4 flex flex-col justify-between gap-3 text-xs">
+          ${activeWs ? `
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-400">Oficina em Destaque</span>
+                <span class="font-bold text-emerald-300">${activeWs.distanceKm} km</span>
+              </div>
+              <h4 class="text-sm font-bold text-white">${activeWs.name}</h4>
+              <p class="text-slate-400">${activeWs.segment} · ${activeWs.neighborhood}</p>
+              <p class="text-slate-300"><strong>Marcas:</strong> ${activeWs.brands.join(', ')}</p>
+              <p class="text-slate-300"><strong>Serviços:</strong> ${activeWs.services.join(', ')}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-borderdark">
+              <a href="${buildGoogleReviewsUrl(activeWs)}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center px-3 py-2 rounded-xl font-semibold bg-cardbg hover:bg-cardhover text-amber-300 border border-borderdark transition">
+                Avaliações Google
+              </a>
+              <a href="https://www.google.com/maps/search/?api=1&query=${mapsQuery}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center px-3 py-2 rounded-xl font-semibold bg-cardbg hover:bg-cardhover text-sky-300 border border-borderdark transition">
+                Mapa
+              </a>
+              <button type="button" onclick="openQuoteModal('${activeWs.id}')" class="w-full px-3 py-2 rounded-xl font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 transition cursor-pointer">
+                Pedir Orçamento
+              </button>
+            </div>
+          ` : `
+            <div class="space-y-2 my-auto text-center">
+              <p class="text-slate-300 font-semibold">Sem oficinas neste filtro</p>
+              <p class="text-slate-400">Amplie o raio de distância ou limpe os filtros de marca e especialidade.</p>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
     function renderWorkshops() {
       const gridEl = document.getElementById('workshops-grid');
       const reqListEl = document.getElementById('quote-requests-list');
       const reqCountEl = document.getElementById('quote-requests-count');
+      const summaryEl = document.getElementById('workshop-results-summary');
       if (!gridEl || !reqListEl) return;
 
-      const filterVal = state.workshopSpecialtyFilter || 'all';
-      const filtered = state.workshops.filter((w) => filterVal === 'all' || w.specialties.includes(filterVal));
+      const specVal = state.workshopSpecialtyFilter || 'all';
+      const brandVal = state.workshopBrandFilter || 'all';
+      const queryVal = (state.workshopSearchQuery || '').trim().toLowerCase();
+      const radiusKm = Number(state.workshopRadiusKm || 15);
+      const originLat = Number(state.workshopUserLat ?? LOCATION_PRESETS.estreito.lat);
+      const originLng = Number(state.workshopUserLng ?? LOCATION_PRESETS.estreito.lng);
 
-      gridEl.innerHTML = filtered.map((w) => `
-        <div class="bg-cardbg hover:bg-cardhover border border-borderdark rounded-2xl p-5 flex flex-col justify-between gap-4 transition">
-          <div class="space-y-2.5">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <span class="text-[11px] text-sky-400 font-semibold">${w.neighborhood}</span>
-                <h3 class="text-lg font-bold text-white">${w.name}</h3>
-                <p class="text-xs text-slate-300 mt-0.5">${w.specialtyLabel}</p>
+      const enriched = state.workshops
+        .map((w) => ({
+          ...w,
+          distanceKm: computeDistanceKm(originLat, originLng, w.lat, w.lng)
+        }))
+        .sort((a, b) => a.distanceKm - b.distanceKm);
+
+      const filtered = enriched.filter((w) => {
+        if (specVal !== 'all' && !w.specialties.includes(specVal)) return false;
+        if (brandVal !== 'all' && !w.brands.some((b) => b.toLowerCase() === brandVal.toLowerCase())) return false;
+        if (radiusKm < 999 && w.distanceKm > radiusKm) return false;
+        if (queryVal) {
+          const hay = [
+            w.name,
+            w.segment,
+            w.neighborhood,
+            w.specialtyLabel,
+            w.highlight,
+            ...(w.brands || []),
+            ...(w.services || [])
+          ].join(' ').toLowerCase();
+          if (!hay.includes(queryVal)) return false;
+        }
+        return true;
+      });
+
+      if (summaryEl) {
+        summaryEl.textContent = `${filtered.length} oficina(s) encontrada(s) dentro de ${radiusKm >= 999 ? 'qualquer distância' : radiusKm + ' km'}`;
+      }
+
+      renderWorkshopMap(filtered, radiusKm);
+
+      if (!filtered.length) {
+        gridEl.innerHTML = `<div class="col-span-2 bg-cardbg border border-borderdark rounded-2xl p-8 text-center space-y-2">
+          <p class="text-sm font-semibold text-white">Nenhuma oficina corresponde aos filtros atuais</p>
+          <p class="text-xs text-slate-400">Tente aumentar o raio de distância ou limpar os filtros de marca, especialidade e busca.</p>
+        </div>`;
+      } else {
+        gridEl.innerHTML = filtered.map((w) => {
+          const isHighlighted = state.selectedWorkshopMapId === w.id;
+          return `
+            <div onclick="selectWorkshopOnMap('${w.id}')" class="bg-cardbg hover:bg-cardhover border ${isHighlighted ? 'border-sky-400/70' : 'border-borderdark'} rounded-2xl p-5 flex flex-col justify-between gap-4 transition cursor-pointer">
+              <div class="space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-400 block">${w.segment}</span>
+                    <h3 class="text-lg font-bold text-white mt-0.5">${w.name}</h3>
+                    <p class="text-xs text-slate-400">${w.neighborhood} · <strong class="text-sky-300">${w.distanceKm} km</strong></p>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <span class="text-xs font-bold text-amber-300">★ ${w.rating.toFixed(1)}</span>
+                    <span class="block text-[11px] text-emerald-400">${w.verifiedNfs} NFs verificadas</span>
+                  </div>
+                </div>
+
+                <div class="space-y-2 text-xs">
+                  <div>
+                    <span class="text-[11px] text-slate-400 block mb-1">Especialidades & Serviços</span>
+                    <div class="flex flex-wrap gap-1.5">
+                      ${w.services.map((srv) => `<span class="px-2.5 py-0.5 rounded-full bg-slatebg border border-borderdark text-slate-200">${srv}</span>`).join('')}
+                    </div>
+                  </div>
+                  <div>
+                    <span class="text-[11px] text-slate-400 block mb-1">Marcas Atendidas</span>
+                    <div class="flex flex-wrap gap-1.5">
+                      ${w.brands.map((br) => `<span class="px-2 py-0.5 rounded-md bg-sky-500/10 border border-sky-500/25 text-sky-300 font-medium">${br}</span>`).join('')}
+                    </div>
+                  </div>
+                </div>
+
+                <p class="text-xs text-slate-300 bg-slatebg border border-borderdark rounded-xl p-3">${w.highlight}</p>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300 pt-1">
+                  <span>Especialidade: <strong class="text-white">${w.specialtyLabel}</strong></span>
+                  <span>Vaga: <strong class="text-emerald-300">${w.nextSlot}</strong></span>
+                </div>
               </div>
-              <div class="text-right shrink-0">
-                <span class="text-xs font-bold text-amber-300">★ ${w.rating.toFixed(1)}</span>
-                <span class="block text-[11px] text-emerald-400">${w.verifiedNfs} NFs verificadas</span>
+              <div class="pt-3 border-t border-borderdark flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <a href="${buildGoogleReviewsUrl(w)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 transition">
+                    ★ Avaliações Google
+                  </a>
+                  <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(w.name + ', ' + w.neighborhood)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="px-3 py-2 rounded-xl text-xs font-medium bg-slatebg hover:bg-cardhover text-slate-200 border border-borderdark transition">
+                    Mapa
+                  </a>
+                </div>
+                <button type="button" onclick="event.stopPropagation(); openQuoteModal('${w.id}')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 transition cursor-pointer">
+                  Solicitar Orçamento
+                </button>
               </div>
             </div>
-            <p class="text-xs text-slate-400 bg-slatebg border border-borderdark rounded-xl p-3">${w.highlight}</p>
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300 pt-1">
-              <span>Faixa média: <strong class="text-emerald-300">${w.avgTicket}</strong></span>
-              <span>Vaga: <strong class="text-sky-300">${w.nextSlot}</strong></span>
-            </div>
-          </div>
-          <div class="pt-3 border-t border-borderdark flex items-center justify-end gap-2">
-            <button onclick="openQuoteModal('${w.id}')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 transition cursor-pointer">
-              Solicitar Orçamento
-            </button>
-          </div>
-        </div>
-      `).join('');
+          `;
+        }).join('');
+      }
 
       if (reqCountEl) {
         reqCountEl.textContent = `${state.quoteRequests.length} solicitação(ões)`;
@@ -2827,7 +3297,7 @@
       document.getElementById('quote-workshop-subtitle').textContent = `${ws.name} (${ws.neighborhood}) · Veículo: ${vehicle ? `${vehicle.make} ${vehicle.model} (${vehicle.plate})` : 'Selecionado'}`;
       const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
       document.getElementById('quote-date').value = tomorrow;
-      document.getElementById('quote-estimated-range').value = ws.avgTicket;
+      document.getElementById('quote-estimated-range').value = 'Sob avaliação técnica (sem tabela fixa)';
       document.getElementById('quote-share-dossier').checked = true;
       openModal('modal-quote');
     }
@@ -2849,7 +3319,7 @@
         workshopName: ws.name,
         vehicleLabel: vehicle ? `${vehicle.make} ${vehicle.model} · ${Number(vehicle.km).toLocaleString('pt-BR')} km` : 'Veículo',
         preferredDate,
-        estimatedRange: ws.avgTicket,
+        estimatedRange: 'Sob avaliação técnica',
         notes: sharedDossier ? `${notes} [Resumo técnico do prontuário anexado sem dados LGPD]` : notes,
         status: 'Enviada para análise'
       });
@@ -3007,7 +3477,9 @@
       document.documentElement.classList.toggle('dark', isDark);
       const iconEl = document.getElementById('theme-toggle-icon');
       const labelEl = document.getElementById('theme-toggle-label');
+      const mobileIconEl = document.getElementById('theme-toggle-icon-mobile');
       if (iconEl) iconEl.textContent = isDark ? '☀️' : '🌙';
+      if (mobileIconEl) mobileIconEl.textContent = isDark ? '☀️' : '🌙';
       if (labelEl) labelEl.textContent = isDark ? 'Claro' : 'Escuro';
       try {
         localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
